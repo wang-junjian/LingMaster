@@ -1,0 +1,22 @@
+# Exclusions requested by user
+SeniorHighSchool/
+scripts/
+
+# Application files
+lingmaster.db
+.DS_Store
+
+# Next.js / Web dependencies
+web/node_modules/
+web/.next/
+web/out/
+web/build/
+web/npm-debug.log*
+web/yarn-debug.log*
+web/yarn-error.log*
+web/.pnpm-debug.log*
+web/.env*
+web/.vercel
+web/*.tsbuildinfo
+web/next-env.d.ts
+web/coverage/
