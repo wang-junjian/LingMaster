@@ -49,3 +49,4 @@ coverage/
 .cache/
 .DS_Store
 Thumbs.db
+*.zip

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import AudioPlayer from "@/components/AudioPlayer";
 
 interface Book {
@@ -10,205 +10,473 @@ interface Book {
 
 interface Unit {
   id: number;
+  book_id: number;
   name: string;
+  sortOrder: number;
 }
 
 interface Lesson {
   id: number;
+  unit_id: number;
   name: string;
   audio_path: string;
   type: string;
 }
 
-export default function Home() {
-  const [books, setBooks] = useState<Book[]>([]);
-  const [selectedBook, setSelectedBook] = useState<number | null>(null);
-  const [units, setUnits] = useState<Unit[]>([]);
-  const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+interface AppData {
+  books: Book[];
+  units: Unit[];
+  lessons: Lesson[];
+}
 
-  // Fetch Books
+const BOOK_COVER_CLASS = [
+  "book-cover-1",
+  "book-cover-2",
+  "book-cover-3",
+  "book-cover-4",
+  "book-cover-5",
+  "book-cover-6",
+  "book-cover-7",
+];
+
+function LessonCard({
+  lesson,
+  index,
+  active,
+  onClick,
+}: {
+  lesson: Lesson;
+  index: number;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={`card-paper rounded-xl p-4 text-left transition-all duration-200 cursor-pointer group ${
+        active ? "ring-1 ring-[var(--terracotta)] shadow-lg" : "hover:-translate-y-0.5"
+      }`}
+    >
+      <div className="flex items-center gap-3">
+        <div
+          className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-display font-semibold flex-shrink-0 ${
+            active ? "bg-[var(--terracotta)] text-white" : "bg-[var(--paper-deep)] text-[var(--ink-muted)] group-hover:bg-[var(--terracotta-pale)] group-hover:text-[var(--terracotta)]"
+          }`}
+        >
+          {active ? "▶" : index + 1}
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className={`text-sm font-medium truncate ${active ? "text-[var(--terracotta)]" : "text-[var(--ink-soft)]"}`}>
+            {lesson.name}
+          </p>
+        </div>
+        <span
+          className={`text-[10px] px-2 py-0.5 rounded-full font-medium uppercase tracking-wider flex-shrink-0 ${
+            lesson.type === "word"
+              ? "bg-[var(--sage-pale)] text-[var(--sage)]"
+              : "bg-[var(--terracotta-pale)] text-[var(--terracotta)]"
+          }`}
+        >
+          {lesson.type === "word" ? "单词" : "课文"}
+        </span>
+      </div>
+    </button>
+  );
+}
+
+export default function Home() {
+  const [data, setData] = useState<AppData | null>(null);
+  const [selectedBook, setSelectedBook] = useState<number | null>(null);
+  const [selectedUnit, setSelectedUnit] = useState<number | null>(null);
+  const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
+  const [lessonAutoPlay, setLessonAutoPlay] = useState(true);
+  const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+
+  // Load data from JSON and restore state
   useEffect(() => {
-    fetch("/api/books")
+    fetch("/data.json")
       .then((res) => res.json())
-      .then((data) => {
-        setBooks(data);
-        if (data.length > 0) setSelectedBook(data[0].id);
+      .then((json: AppData) => {
+        setData(json);
+
+        // Try restore from localStorage
+        let restored = false;
+        try {
+          const saved = localStorage.getItem("lingmaster_state");
+          if (saved) {
+            const state = JSON.parse(saved);
+            const bookExists = json.books.some((b) => b.id === state.selectedBook);
+            const unitExists = json.units.some((u) => u.id === state.selectedUnit);
+            const lessonExists = json.lessons.some((l) => l.id === state.selectedLessonId);
+
+            if (bookExists) {
+              setSelectedBook(state.selectedBook);
+              if (unitExists) {
+                setSelectedUnit(state.selectedUnit);
+                if (lessonExists) {
+                  const lesson = json.lessons.find((l) => l.id === state.selectedLessonId);
+                  if (lesson) setSelectedLesson(lesson);
+                }
+                restored = true;
+              } else {
+                // Unit gone, pick first of book
+                const bookUnits = json.units
+                  .filter((u) => u.book_id === state.selectedBook)
+                  .sort((a, b) => a.sortOrder - b.sortOrder);
+                setSelectedUnit(bookUnits[0]?.id ?? null);
+                restored = true;
+              }
+            }
+          }
+        } catch {
+          // Ignore localStorage errors
+        }
+
+        // Fallback: first book, first unit
+        if (!restored && json.books.length > 0) {
+          const firstBookId = json.books[0].id;
+          setSelectedBook(firstBookId);
+          const firstUnit = json.units
+            .filter((u) => u.book_id === firstBookId)
+            .sort((a, b) => a.sortOrder - b.sortOrder)[0];
+          setSelectedUnit(firstUnit?.id ?? null);
+        }
       });
   }, []);
 
-  // Fetch Units when Book changes
+  // Persist selection state
   useEffect(() => {
-    if (selectedBook) {
-      fetch(`/api/units?bookId=${selectedBook}`)
-        .then((res) => res.json())
-        .then((data) => {
-          setUnits(data);
-          if (data.length > 0) {
-            setSelectedUnit(data[0].id);
-          } else {
-            setSelectedUnit(null);
-            setLessons([]);
-            setSelectedLesson(null);
-          }
-        });
-    }
-  }, [selectedBook]);
+    if (!data) return;
+    const state = {
+      selectedBook,
+      selectedUnit,
+      selectedLessonId: selectedLesson?.id ?? null,
+    };
+    localStorage.setItem("lingmaster_state", JSON.stringify(state));
+  }, [selectedBook, selectedUnit, selectedLesson, data]);
 
-  // Fetch Lessons when Unit changes
+  // Persist last lesson per unit
   useEffect(() => {
-    if (selectedUnit === -1 && selectedBook) {
-      // Special '单词' mode: fetch all word lessons for the book
-      fetch(`/api/lessons?bookId=${selectedBook}&type=word`)
-        .then((res) => res.json())
-        .then((data) => {
-          setLessons(data);
-          setSelectedLesson(null);
-        });
-    } else if (selectedUnit && selectedUnit > 0) {
-      fetch(`/api/lessons?unitId=${selectedUnit}`)
-        .then((res) => res.json())
-        .then((data) => {
-          setLessons(data);
-          setSelectedLesson(null);
-        });
+    if (!data || !selectedUnit || !selectedLesson) return;
+    try {
+      localStorage.setItem(
+        `lingmaster_unit_${selectedUnit}`,
+        String(selectedLesson.id)
+      );
+    } catch {
+      // Ignore
     }
-  }, [selectedUnit, selectedBook]);
+  }, [selectedUnit, selectedLesson, data]);
 
-  const handleNextLesson = () => {
-    if (!selectedLesson) return;
-    const currentIndex = lessons.findIndex(l => l.id === selectedLesson.id);
-    if (currentIndex >= 0 && currentIndex < lessons.length - 1) {
-      setSelectedLesson(lessons[currentIndex + 1]);
+  // Filter units for selected book
+  const units = useMemo(() => {
+    if (!data || !selectedBook) return [];
+    return data.units
+      .filter((u) => u.book_id === selectedBook)
+      .sort((a, b) => a.sortOrder - b.sortOrder);
+  }, [data, selectedBook]);
+
+  const selectUnitLessons = (unitId: number) => {
+    setSelectedUnit(unitId);
+    setLessonAutoPlay(false);
+    if (!data) return;
+
+    const unitLessons = data.lessons
+      .filter((l) => l.unit_id === unitId)
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    // Try restore last lesson for this unit
+    let targetLesson: Lesson | null = null;
+    try {
+      const saved = localStorage.getItem(`lingmaster_unit_${unitId}`);
+      if (saved) {
+        const lessonId = parseInt(saved);
+        targetLesson = unitLessons.find((l) => l.id === lessonId) ?? null;
+      }
+    } catch {
+      // Ignore
+    }
+
+    // Fallback to first lesson of the unit
+    if (!targetLesson && unitLessons.length > 0) {
+      targetLesson = unitLessons[0];
+    }
+
+    setSelectedLesson(targetLesson);
+  };
+
+  const handleBookChange = (bookId: number) => {
+    setSelectedBook(bookId);
+    setIsBookModalOpen(false);
+    if (data) {
+      const bookUnits = data.units
+        .filter((u) => u.book_id === bookId)
+        .sort((a, b) => a.sortOrder - b.sortOrder);
+      const firstUnit = bookUnits[0];
+      if (firstUnit) {
+        selectUnitLessons(firstUnit.id);
+      } else {
+        setSelectedUnit(null);
+        setSelectedLesson(null);
+      }
     }
   };
 
+  // Filter lessons for selected unit
+  const lessons = useMemo(() => {
+    if (!data || !selectedBook) return [];
+    if (selectedUnit === -1) {
+      const unitIds = data.units
+        .filter((u) => u.book_id === selectedBook)
+        .map((u) => u.id);
+      return data.lessons
+        .filter((l) => unitIds.includes(l.unit_id) && l.type === "word")
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (selectedUnit && selectedUnit > 0) {
+      return data.lessons
+        .filter((l) => l.unit_id === selectedUnit)
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
+    return [];
+  }, [data, selectedUnit, selectedBook]);
+
+  const handlePrevLesson = () => {
+    if (!selectedLesson) return;
+    const currentIndex = lessons.findIndex((l) => l.id === selectedLesson.id);
+    if (currentIndex >= 0) {
+      const prevIndex = (currentIndex - 1 + lessons.length) % lessons.length;
+      setLessonAutoPlay(true);
+      setSelectedLesson(lessons[prevIndex]);
+    }
+  };
+
+  const handleNextLesson = () => {
+    if (!selectedLesson) return;
+    const currentIndex = lessons.findIndex((l) => l.id === selectedLesson.id);
+    if (currentIndex >= 0) {
+      const nextIndex = (currentIndex + 1) % lessons.length;
+      setLessonAutoPlay(true);
+      setSelectedLesson(lessons[nextIndex]);
+    }
+  };
+
+  const selectedBookName = useMemo(() => {
+    return data?.books.find((b) => b.id === selectedBook)?.name ?? "";
+  }, [data, selectedBook]);
+
+  const selectedUnitName = useMemo(() => {
+    return data?.units.find((u) => u.id === selectedUnit)?.name ?? "";
+  }, [data, selectedUnit]);
+
+  if (!data) {
+    return (
+      <main className="min-h-screen flex items-center justify-center" style={{ background: "var(--paper)" }}>
+        <div className="text-[var(--ink-muted)] font-serif text-lg">加载中...</div>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-h-screen p-8 max-w-6xl mx-auto">
-      <header className="mb-12 text-center">
-        <h1 className="text-5xl font-bold mb-4 text-gradient">LingMaster</h1>
-        <p className="text-gray-400">浸入式英语学习</p>
+    <main className="min-h-screen" style={{ background: "var(--paper)" }}>
+      {/* Header */}
+      <header className="pt-10 pb-6 px-8 max-w-7xl mx-auto">
+        <div className="flex items-end justify-between">
+          <div>
+            <h1 className="font-display text-5xl md:text-6xl text-[var(--ink)] tracking-tight leading-none">
+              LingMaster
+            </h1>
+            <p className="font-serif text-[var(--ink-muted)] mt-3 text-lg tracking-wide">
+              以声音为媒介，重新发现英语之美
+            </p>
+          </div>
+          <div className="hidden md:block text-right">
+            <div className="font-display text-4xl text-[var(--terracotta)]/20 leading-none">7</div>
+            <div className="text-xs text-[var(--ink-faint)] mt-1 uppercase tracking-widest">本教材</div>
+          </div>
+        </div>
+
+        {/* Decorative line */}
+        <div className="mt-8 h-px bg-gradient-to-r from-[var(--terracotta)]/30 via-[var(--ink-faint)]/20 to-transparent" />
       </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
-        {/* Sidebar: Books & Units */}
-        <div className="md:col-span-3 space-y-6">
-          {/* Books Dropdown */}
-          <div className="space-y-2">
-            <h2 className="text-xl font-semibold mb-4 px-2">选择教材</h2>
-            <div className="relative">
-              <select
-                value={selectedBook || ""}
-                onChange={(e) => setSelectedBook(Number(e.target.value))}
-                className="w-full appearance-none bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-indigo-500 transition-colors cursor-pointer"
+      {/* Main Content */}
+      <div className="px-8 max-w-7xl mx-auto pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Left Sidebar: Units */}
+          <div className="lg:col-span-3">
+            <div className="sticky top-6">
+              <button
+                onClick={() => setIsBookModalOpen(true)}
+                className="w-full mb-4 card-paper rounded-xl px-4 py-3 flex items-center gap-3 text-left cursor-pointer hover:shadow-lg transition-all"
               >
-                {books.map((book) => (
-                  <option key={book.id} value={book.id} className="bg-gray-900 text-white">
-                    {book.name}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-gray-400">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-display font-bold text-white flex-shrink-0 ${BOOK_COVER_CLASS[(data.books.findIndex((b) => b.id === selectedBook) ?? 0) % BOOK_COVER_CLASS.length]}`}>
+                  {selectedBookName.slice(0, 2)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-serif text-sm font-semibold text-[var(--ink)] truncate">{selectedBookName}</p>
+                  <p className="text-xs text-[var(--ink-faint)]">点击切换教材</p>
+                </div>
+                <svg className="w-4 h-4 text-[var(--ink-faint)] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
+              </button>
+
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-1 h-4 bg-[var(--terracotta)] rounded-full" />
+                <h2 className="font-serif text-base font-semibold text-[var(--ink-muted)]">
+                  单元列表
+                </h2>
+              </div>
+
+              <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto pr-1">
+                {units.map((unit) => (
+                  <button
+                    key={unit.id}
+                    onClick={() => selectUnitLessons(unit.id)}
+                    className={`w-full text-left px-4 py-3 rounded-xl text-sm transition-all duration-200 cursor-pointer ${
+                      selectedUnit === unit.id
+                        ? "bg-[var(--terracotta-pale)] text-[var(--terracotta)] font-medium shadow-sm"
+                        : "text-[var(--ink-muted)] hover:text-[var(--ink-soft)] hover:bg-[var(--paper-deep)]"
+                    }`}
+                  >
+                    {unit.name}
+                  </button>
+                ))}
+                {units.length === 0 && (
+                  <p className="text-[var(--ink-faint)] text-sm px-4 py-3">该教材暂无单元数据</p>
+                )}
+                {units.length > 0 && (
+                  <>
+                    <div className="h-px bg-[var(--ink-faint)]/15 my-2 mx-4" />
+                    <button
+                      onClick={() => {
+                        setSelectedUnit(-1);
+                        setSelectedLesson(null);
+                      }}
+                      className={`w-full text-left px-4 py-3 rounded-xl text-sm transition-all duration-200 flex items-center gap-2 cursor-pointer ${
+                        selectedUnit === -1
+                          ? "bg-[var(--sage-pale)] text-[var(--sage)] font-medium shadow-sm"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink-soft)] hover:bg-[var(--paper-deep)]"
+                      }`}
+                    >
+                      <span>📖</span>
+                      <span>全部单词</span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Units List */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-semibold mb-4 px-2">单元清单</h2>
-            <div className="space-y-2 h-[calc(100vh-250px)] overflow-y-auto pr-2 custom-scrollbar">
-              {units.map((unit) => (
-                <button
-                  key={unit.id}
-                  onClick={() => setSelectedUnit(unit.id)}
-                  className={`w-full text-left p-4 rounded-xl transition-all ${selectedUnit === unit.id
-                    ? "glass accent-glow border-indigo-500/50 text-white"
-                    : "text-gray-400 hover:text-white hover:bg-white/5"
-                    }`}
-                >
-                  {unit.name}
-                </button>
-              ))}
-              {units.length === 0 && (
-                <p className="text-gray-500 text-sm px-2">该教材暂无单元数据</p>
-              )}
-              {/* 单词 entry at the bottom */}
-              {units.length > 0 && (
-                <>
-                  <div className="border-t border-white/10 my-2"></div>
-                  <button
-                    onClick={() => setSelectedUnit(-1)}
-                    className={`w-full text-left p-4 rounded-xl transition-all flex items-center gap-2 ${selectedUnit === -1
-                      ? "glass accent-glow border-indigo-500/50 text-white"
-                      : "text-gray-400 hover:text-white hover:bg-white/5"
-                      }`}
-                  >
-                    <span className="text-lg">📖</span>
-                    <span>单词</span>
-                  </button>
-                </>
-              )}
+          {/* Right Content */}
+          <div className="lg:col-span-9 space-y-6">
+            {/* Section Title */}
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-serif text-2xl font-bold text-[var(--ink)]">
+                  {selectedUnit === -1 ? "单词汇总" : selectedUnitName || "课程"}
+                </h2>
+                <p className="text-sm text-[var(--ink-faint)] mt-1">
+                  {lessons.length} 个音频课程
+                </p>
+              </div>
             </div>
-          </div>
-        </div>
 
-        {/* Content Area */}
-        <div className="md:col-span-9 flex flex-col gap-6">
-          {/* Player Area (Always visible if lesson selected, top priority) */}
-          {selectedLesson && (
-            <div className="order-1">
-              <AudioPlayer lesson={selectedLesson} onNext={handleNextLesson} />
-            </div>
-          )}
+            {/* Player */}
+            {selectedLesson && (
+              <AudioPlayer key={selectedLesson.id} lesson={selectedLesson} autoPlay={lessonAutoPlay} onPrev={handlePrevLesson} onNext={handleNextLesson} />
+            )}
 
-          {/* Playlist / Lesson List */}
-          <div className="glass rounded-3xl p-6 order-2">
-            <h2 className="text-xl font-semibold mb-6 px-2 flex items-center gap-2">
-              <span>播放列表</span>
-              <span className="text-sm font-normal text-gray-400 bg-white/5 px-2 py-1 rounded-md">
-                {lessons.length} tracks
-              </span>
-            </h2>
-            <div className="space-y-2 max-h-[400px] overflow-y-auto custom-scrollbar">
+            {/* Lesson Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {lessons.map((lesson, index) => (
-                <button
+                <LessonCard
                   key={lesson.id}
-                  onClick={() => setSelectedLesson(lesson)}
-                  className={`w-full flex items-center p-3 rounded-xl transition-all group ${selectedLesson?.id === lesson.id
-                    ? "bg-indigo-500/20 text-white"
-                    : "hover:bg-white/5 text-gray-400 hover:text-white"
-                    }`}
-                >
-                  <span className="w-8 text-center text-sm opacity-50 mr-4">
-                    {selectedLesson?.id === lesson.id ? (
-                      <span className="animate-pulse">▶</span>
-                    ) : (
-                      index + 1
-                    )}
-                  </span>
-                  <div className="flex-1 text-left">
-                    <p className={`font-medium ${selectedLesson?.id === lesson.id ? "text-indigo-300" : ""}`}>
-                      {lesson.name}
-                    </p>
-                  </div>
-                  <span className="text-xs px-2 py-1 rounded-full bg-white/5 uppercase tracking-wider opacity-60">
-                    {lesson.type}
-                  </span>
-                </button>
+                  lesson={lesson}
+                  index={index}
+                  active={selectedLesson?.id === lesson.id}
+                  onClick={() => { setLessonAutoPlay(true); setSelectedLesson(lesson); }}
+                />
               ))}
               {lessons.length === 0 && (
-                <div className="text-center py-8 text-gray-500">
-                  请选择一个单元以查看课程
+                <div className="md:col-span-2 card-paper rounded-2xl p-12 text-center">
+                  <p className="text-[var(--ink-faint)] font-serif text-lg">请选择一个单元以查看课程</p>
                 </div>
               )}
             </div>
           </div>
         </div>
       </div>
+
+      {/* Book Modal */}
+      {isBookModalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          onClick={() => setIsBookModalOpen(false)}
+        >
+          {/* Backdrop */}
+          <div className="absolute inset-0 bg-[var(--ink)]/40 backdrop-blur-sm" />
+
+          {/* Modal Content */}
+          <div
+            className="relative bg-[var(--paper-warm)] rounded-2xl shadow-2xl w-full max-w-lg p-6 animate-in fade-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between mb-6"
+            >
+              <h3 className="font-serif text-xl font-bold text-[var(--ink)]"
+              >选择教材</h3
+              >
+              <button
+                onClick={() => setIsBookModalOpen(false)}
+                className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--paper-deep)] transition-all cursor-pointer"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            {/* Book Grid */}
+            <div className="grid grid-cols-4 gap-4"
+            >
+              {data.books.map((book, index) => (
+                <button
+                  key={book.id}
+                  onClick={() => handleBookChange(book.id)}
+                  className={`relative rounded-xl overflow-hidden transition-all duration-200 cursor-pointer group ${
+                    selectedBook === book.id
+                      ? "ring-2 ring-[var(--terracotta)] ring-offset-2 ring-offset-[var(--paper-warm)] scale-105 shadow-lg"
+                      : "hover:scale-105 shadow-md"
+                  }`}
+                >
+                  <div className={`${BOOK_COVER_CLASS[index % BOOK_COVER_CLASS.length]} aspect-[3/4] flex flex-col items-center justify-center p-3`}
+                  >
+                    <span className="font-display text-2xl text-white/90 leading-tight"
+                    >{book.name.slice(0, 2)}</span
+                    >
+                    <span className="text-[11px] text-white/70 mt-1 font-medium text-center leading-tight"
+                    >{book.name}</span
+                    >
+                  </div>
+                  {selectedBook === book.id && (
+                    <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-[var(--terracotta)] rounded-full flex items-center justify-center"
+                    >
+                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24"
+                      >
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                      </svg>
+                    </div>
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

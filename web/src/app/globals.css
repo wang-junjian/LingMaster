@@ -1,59 +1,175 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0c;
-  --foreground: #f0f0f2;
-  --card-bg: rgba(255, 255, 255, 0.05);
-  --card-border: rgba(255, 255, 255, 0.1);
-  --accent: #6366f1;
-  --accent-glow: rgba(99, 102, 241, 0.3);
+  /* Paper & Ink palette */
+  --paper: #f7f3ed;
+  --paper-deep: #ede7de;
+  --paper-warm: #fdfbf7;
+  --ink: #1a1a1a;
+  --ink-soft: #3d3d3d;
+  --ink-muted: #6b6560;
+  --ink-faint: #a8a29e;
+
+  /* Accent */
+  --terracotta: #c45c3e;
+  --terracotta-light: #d97b5e;
+  --terracotta-pale: rgba(196, 92, 62, 0.08);
+  --sage: #5a7a5a;
+  --sage-light: #7a9a7a;
+  --sage-pale: rgba(90, 122, 90, 0.08);
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.04);
+  --shadow-md: 0 4px 12px rgba(26, 26, 26, 0.06);
+  --shadow-lg: 0 8px 28px rgba(26, 26, 26, 0.08);
+  --shadow-xl: 0 16px 48px rgba(26, 26, 26, 0.10);
+
+  /* Typography */
+  --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: 'Noto Serif SC', Georgia, serif;
+  --font-display: 'Playfair Display', Georgia, serif;
+}
+
+html {
+  overflow-y: scroll;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
   overflow-x: hidden;
+  min-height: 100vh;
 }
 
-.glass {
-  background: var(--card-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--card-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+/* Paper texture overlay */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
 }
 
-.glass-hover:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-  transition: all 0.3s ease;
-}
-
-.accent-glow {
-  box-shadow: 0 0 20px var(--accent-glow);
-}
-
-.text-gradient {
-  background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
-
 ::-webkit-scrollbar-track {
-  background: var(--background);
+  background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: var(--card-border);
+  background: var(--ink-faint);
   border-radius: 10px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent);
+  background: var(--ink-muted);
 }
+
+/* Selection */
+::selection {
+  background: var(--terracotta-pale);
+  color: var(--ink);
+}
+
+/* Custom utility classes */
+.font-serif {
+  font-family: var(--font-serif);
+}
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Card paper effect */
+.card-paper {
+  background: var(--paper-warm);
+  border: 1px solid rgba(26, 26, 26, 0.06);
+  box-shadow: var(--shadow-md);
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+.card-paper:hover {
+  box-shadow: var(--shadow-lg);
+}
+
+/* Accent underline */
+.accent-underline {
+  position: relative;
+}
+.accent-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--terracotta);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+.accent-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* Active indicator */
+.active-indicator {
+  position: relative;
+}
+.active-indicator::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+  background: var(--terracotta);
+  border-radius: 0 2px 2px 0;
+}
+
+/* Audio progress bar */
+.progress-track {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: 3px;
+  background: var(--paper-deep);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+.progress-track::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  background: var(--terracotta);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px rgba(196, 92, 62, 0.15);
+  transition: box-shadow 0.2s ease;
+}
+.progress-track::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 0 5px rgba(196, 92, 62, 0.2);
+}
+.progress-track::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  background: var(--terracotta);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+
+/* Book cover colors */
+.book-cover-1 { background: linear-gradient(135deg, #c45c3e 0%, #a8492e 100%); }
+.book-cover-2 { background: linear-gradient(135deg, #5a7a5a 0%, #456045 100%); }
+.book-cover-3 { background: linear-gradient(135deg, #3d6a8a 0%, #2d5570 100%); }
+.book-cover-4 { background: linear-gradient(135deg, #8a6a3d 0%, #70552d 100%); }
+.book-cover-5 { background: linear-gradient(135deg, #7a5a7a 0%, #604560 100%); }
+.book-cover-6 { background: linear-gradient(135deg, #6a5a4a 0%, #524538 100%); }
+.book-cover-7 { background: linear-gradient(135deg, #4a6a7a 0%, #385560 100%); }
