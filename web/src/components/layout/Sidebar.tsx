@@ -1,0 +1,91 @@
+import React from "react";
+import type { Book, Unit } from "@/lib/types";
+import { BOOK_COVER_CLASSES } from "@/lib/utils";
+
+interface SidebarProps {
+  books: Book[];
+  units: Unit[];
+  selectedBook: number | null;
+  selectedUnit: number | null;
+  onOpenBookSelector: () => void;
+  onSelectUnit: (unitId: number) => void;
+}
+
+export const Sidebar = React.memo(function Sidebar({
+  books,
+  units,
+  selectedBook,
+  selectedUnit,
+  onOpenBookSelector,
+  onSelectUnit,
+}: SidebarProps) {
+  const selectedBookName =
+    books.find((b) => b.id === selectedBook)?.name ?? "";
+  const bookIndex = books.findIndex((b) => b.id === selectedBook);
+
+  return (
+    <div className="lg:col-span-3">
+      <div className="sticky top-6">
+        <button
+          onClick={onOpenBookSelector}
+          className="w-full mb-4 card-paper rounded-xl px-4 py-3 flex items-center gap-3 text-left cursor-pointer hover:shadow-lg transition-all"
+        >
+          <div
+            className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-display font-bold text-white flex-shrink-0 ${
+              BOOK_COVER_CLASSES[bookIndex >= 0 ? bookIndex % BOOK_COVER_CLASSES.length : 0]
+            }`}
+          >
+            {selectedBookName.slice(0, 2)}
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="font-serif text-sm font-semibold text-[var(--ink)] truncate">
+              {selectedBookName}
+            </p>
+            <p className="text-xs text-[var(--ink-faint)]">点击切换教材</p>
+          </div>
+          <svg
+            className="w-4 h-4 text-[var(--ink-faint)] flex-shrink-0"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M19 9l-7 7-7-7"
+            />
+          </svg>
+        </button>
+
+        <div className="flex items-center gap-2 mb-4">
+          <div className="w-1 h-4 bg-[var(--terracotta)] rounded-full" />
+          <h2 className="font-serif text-base font-semibold text-[var(--ink-muted)]">
+            单元列表
+          </h2>
+        </div>
+
+        <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto p-2">
+          {units.map((unit) => (
+            <button
+              key={unit.id}
+              onClick={() => onSelectUnit(unit.id)}
+              className={`w-full text-left px-4 py-3 rounded-xl text-sm transition-all duration-200 cursor-pointer ${
+                selectedUnit === unit.id
+                  ? "bg-[var(--terracotta-pale)] text-[var(--terracotta)] font-medium shadow-sm"
+                  : "text-[var(--ink-muted)] hover:text-[var(--ink-soft)] hover:bg-[var(--paper-deep)]"
+              }`}
+            >
+              {unit.name}
+            </button>
+          ))}
+          {units.filter((u) => !u.isVirtual).length === 0 && (
+            <p className="text-[var(--ink-faint)] text-sm px-4 py-3">
+              该教材暂无单元数据
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+});

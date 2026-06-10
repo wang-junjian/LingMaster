@@ -7,8 +7,7 @@ import {
   useState,
   ReactNode,
 } from "react";
-
-export type Theme = "warm" | "midnight" | "moss" | "ocean";
+import type { Theme } from "@/lib/types";
 
 interface ThemeContextValue {
   theme: Theme;
