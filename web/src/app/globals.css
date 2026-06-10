@@ -1,6 +1,9 @@
 @import "tailwindcss";
 
 :root {
+  /* Theme identifier */
+  --theme-name: "warm";
+
   /* Paper & Ink palette */
   --paper: #f7f3ed;
   --paper-deep: #ede7de;
@@ -18,6 +21,10 @@
   --sage-light: #7a9a7a;
   --sage-pale: rgba(90, 122, 90, 0.08);
 
+  /* UI tokens */
+  --card-border: rgba(26, 26, 26, 0.06);
+  --noise-opacity: 0.025;
+
   /* Shadows */
   --shadow-sm: 0 1px 2px rgba(26, 26, 26, 0.04);
   --shadow-md: 0 4px 12px rgba(26, 26, 26, 0.06);
@@ -28,6 +35,90 @@
   --font-sans: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-serif: 'Noto Serif SC', Georgia, serif;
   --font-display: 'Playfair Display', Georgia, serif;
+}
+
+/* Midnight — deep focus */
+[data-theme="midnight"] {
+  --theme-name: "midnight";
+
+  --paper: #141820;
+  --paper-deep: #1c222d;
+  --paper-warm: #1a2030;
+  --ink: #e8e4df;
+  --ink-soft: #c8c4bf;
+  --ink-muted: #989490;
+  --ink-faint: #686460;
+
+  --terracotta: #e07a5a;
+  --terracotta-light: #f09a7a;
+  --terracotta-pale: rgba(224, 122, 90, 0.12);
+  --sage: #8aaa8a;
+  --sage-light: #aaca9a;
+  --sage-pale: rgba(138, 170, 138, 0.12);
+
+  --card-border: rgba(232, 228, 223, 0.08);
+  --noise-opacity: 0.04;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.30);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.40);
+  --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.50);
+  --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.60);
+}
+
+/* Moss — fresh garden */
+[data-theme="moss"] {
+  --theme-name: "moss";
+
+  --paper: #f0f2ed;
+  --paper-deep: #e4e6e1;
+  --paper-warm: #f4f6f1;
+  --ink: #1a241a;
+  --ink-soft: #3d4a3d;
+  --ink-muted: #6b7a6b;
+  --ink-faint: #98a89a;
+
+  --terracotta: #4a6b4a;
+  --terracotta-light: #6a8b6a;
+  --terracotta-pale: rgba(74, 107, 74, 0.10);
+  --sage: #5a7a5a;
+  --sage-light: #7a9a7a;
+  --sage-pale: rgba(90, 122, 90, 0.10);
+
+  --card-border: rgba(26, 36, 26, 0.06);
+  --noise-opacity: 0.02;
+
+  --shadow-sm: 0 1px 2px rgba(26, 36, 26, 0.04);
+  --shadow-md: 0 4px 12px rgba(26, 36, 26, 0.06);
+  --shadow-lg: 0 8px 28px rgba(26, 36, 26, 0.08);
+  --shadow-xl: 0 16px 48px rgba(26, 36, 26, 0.10);
+}
+
+/* Ocean — calm morning fog */
+[data-theme="ocean"] {
+  --theme-name: "ocean";
+
+  --paper: #eef1f4;
+  --paper-deep: #e1e4e8;
+  --paper-warm: #f1f4f7;
+  --ink: #1c252f;
+  --ink-soft: #3d4a5a;
+  --ink-muted: #6b7a8a;
+  --ink-faint: #98a8b8;
+
+  --terracotta: #3d6a8a;
+  --terracotta-light: #5d8aaa;
+  --terracotta-pale: rgba(61, 106, 138, 0.10);
+  --sage: #5a7a6a;
+  --sage-light: #7a9a8a;
+  --sage-pale: rgba(90, 122, 106, 0.10);
+
+  --card-border: rgba(28, 37, 47, 0.06);
+  --noise-opacity: 0.02;
+
+  --shadow-sm: 0 1px 2px rgba(28, 37, 47, 0.04);
+  --shadow-md: 0 4px 12px rgba(28, 37, 47, 0.06);
+  --shadow-lg: 0 8px 28px rgba(28, 37, 47, 0.08);
+  --shadow-xl: 0 16px 48px rgba(28, 37, 47, 0.10);
 }
 
 html {
@@ -42,6 +133,18 @@ body {
   min-height: 100vh;
 }
 
+/* Smooth theme transitions on all color properties */
+*, *::before, *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+  transition-duration: 250ms;
+  transition-timing-function: ease;
+}
+
+/* Disable transitions on range inputs and progress bars to avoid lag */
+input[type="range"], input[type="range"]::-webkit-slider-thumb {
+  transition: none;
+}
+
 /* Paper texture overlay */
 body::before {
   content: '';
@@ -49,7 +152,7 @@ body::before {
   inset: 0;
   pointer-events: none;
   z-index: 9999;
-  opacity: 0.025;
+  opacity: var(--noise-opacity);
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 256px 256px;
@@ -87,9 +190,9 @@ body::before {
 /* Card paper effect */
 .card-paper {
   background: var(--paper-warm);
-  border: 1px solid rgba(26, 26, 26, 0.06);
+  border: 1px solid var(--card-border);
   box-shadow: var(--shadow-md);
-  transition: box-shadow 0.3s ease, transform 0.2s ease;
+  transition: box-shadow 0.3s ease, transform 0.2s ease, background-color 250ms ease, border-color 250ms ease;
 }
 .card-paper:hover {
   box-shadow: var(--shadow-lg);
@@ -150,11 +253,11 @@ body::before {
   background: var(--terracotta);
   border-radius: 50%;
   cursor: pointer;
-  box-shadow: 0 0 0 3px rgba(196, 92, 62, 0.15);
+  box-shadow: 0 0 0 3px var(--terracotta-pale);
   transition: box-shadow 0.2s ease;
 }
 .progress-track::-webkit-slider-thumb:hover {
-  box-shadow: 0 0 0 5px rgba(196, 92, 62, 0.2);
+  box-shadow: 0 0 0 5px var(--terracotta-pale);
 }
 .progress-track::-moz-range-thumb {
   width: 12px;

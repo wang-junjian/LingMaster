@@ -69,6 +69,13 @@
       "sortOrder": 5
     },
     {
+      "id": 1000030,
+      "book_id": 30,
+      "name": "全部单词",
+      "sortOrder": 9999,
+      "isVirtual": true
+    },
+    {
       "id": 241,
       "book_id": 31,
       "name": "Unit 1",
@@ -99,6 +106,13 @@
       "sortOrder": 5
     },
     {
+      "id": 1000031,
+      "book_id": 31,
+      "name": "全部单词",
+      "sortOrder": 9999,
+      "isVirtual": true
+    },
+    {
       "id": 246,
       "book_id": 32,
       "name": "Unit 1",
@@ -127,6 +141,13 @@
       "book_id": 32,
       "name": "Unit 5",
       "sortOrder": 5
+    },
+    {
+      "id": 1000032,
+      "book_id": 32,
+      "name": "全部单词",
+      "sortOrder": 9999,
+      "isVirtual": true
     },
     {
       "id": 250,
@@ -189,6 +210,13 @@
       "sortOrder": 1005
     },
     {
+      "id": 1000033,
+      "book_id": 33,
+      "name": "全部单词",
+      "sortOrder": 9999,
+      "isVirtual": true
+    },
+    {
       "id": 260,
       "book_id": 34,
       "name": "Unit 1",
@@ -247,6 +275,13 @@
       "book_id": 34,
       "name": "Workbook U5",
       "sortOrder": 1005
+    },
+    {
+      "id": 1000034,
+      "book_id": 34,
+      "name": "全部单词",
+      "sortOrder": 9999,
+      "isVirtual": true
     },
     {
       "id": 270,
@@ -309,6 +344,13 @@
       "sortOrder": 1005
     },
     {
+      "id": 1000035,
+      "book_id": 35,
+      "name": "全部单词",
+      "sortOrder": 9999,
+      "isVirtual": true
+    },
+    {
       "id": 280,
       "book_id": 36,
       "name": "Unit 1",
@@ -367,6 +409,13 @@
       "book_id": 36,
       "name": "Workbook U5",
       "sortOrder": 1005
+    },
+    {
+      "id": 1000036,
+      "book_id": 36,
+      "name": "全部单词",
+      "sortOrder": 9999,
+      "isVirtual": true
     }
   ],
   "lessons": [

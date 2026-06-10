@@ -25,6 +25,8 @@ function getVttPath(audioPath: string): string {
 
 type PlayMode = "sequence" | "loop";
 
+const SPEEDS = [0.8, 1.0, 1.2];
+
 interface FullscreenPlayerProps {
   lesson: { id: number; name: string; audio_path: string };
   cues: Cue[];
@@ -37,6 +39,7 @@ interface FullscreenPlayerProps {
   isPlaying: boolean;
   isRepeating: boolean;
   playMode: PlayMode;
+  playbackRate: number;
   togglePlay: () => void;
   onPrev: () => void;
   onNext: () => void;
@@ -44,6 +47,7 @@ interface FullscreenPlayerProps {
   seekToCue: (cue: Cue) => void;
   setPlayMode: (m: PlayMode | ((prev: PlayMode) => PlayMode)) => void;
   setIsRepeating: (v: boolean | ((prev: boolean) => boolean)) => void;
+  cycleSpeed: () => void;
   showList: boolean;
   setShowList: (v: boolean | ((prev: boolean) => boolean)) => void;
   onClose: () => void;
@@ -61,6 +65,7 @@ function FullscreenPlayer({
   isPlaying,
   isRepeating,
   playMode,
+  playbackRate,
   togglePlay,
   onPrev,
   onNext,
@@ -68,6 +73,7 @@ function FullscreenPlayer({
   seekToCue,
   setPlayMode,
   setIsRepeating,
+  cycleSpeed,
   showList,
   setShowList,
   onClose,
@@ -97,7 +103,7 @@ function FullscreenPlayer({
       style={{ background: "var(--paper)" }}
     >
       {/* Top bar */}
-      <div className="flex items-center justify-between px-6 py-3 border-b border-[var(--ink-faint)]/10 flex-shrink-0 gap-4">
+      <div className="flex items-center justify-between px-6 py-3 flex-shrink-0 gap-4">
         <h3 className="font-serif text-sm font-semibold text-[var(--ink-muted)]">
           {lesson.name}
         </h3>
@@ -148,6 +154,13 @@ function FullscreenPlayer({
             <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24">
               <path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" />
             </svg>
+          </button>
+          <button
+            onClick={cycleSpeed}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[10px] font-bold shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all bg-[var(--paper-deep)] text-[var(--ink-muted)] hover:bg-[var(--terracotta)] hover:text-white"
+            title="切换速度 (S)"
+          >
+            {playbackRate.toFixed(1)}x
           </button>
           {currentCueIndex >= 0 && (
             <button
@@ -215,17 +228,17 @@ function FullscreenPlayer({
       <div className="flex-shrink-0 flex justify-center pb-2">
         <button
           onClick={() => setShowList((v) => !v)}
-          className="flex items-center gap-1 text-xs text-[var(--ink-faint)] hover:text-[var(--terracotta)] transition-colors cursor-pointer"
+          className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--terracotta)] hover:bg-[var(--paper-deep)] transition-all cursor-pointer"
+          title={showList ? "收起列表" : "展开列表"}
         >
           <svg
-            className={`w-3 h-3 transition-transform duration-200 ${showList ? "rotate-180" : ""}`}
+            className={`w-4 h-4 transition-transform duration-200 ${showList ? "rotate-180" : ""}`}
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
           </svg>
-          <span>{showList ? "收起列表" : "展开列表"}</span>
         </button>
       </div>
 
@@ -351,6 +364,7 @@ export default function AudioPlayer({
   const [isRepeating, setIsRepeating] = useState(false);
   const [isFullscreenTranscript, setIsFullscreenTranscript] = useState(false);
   const [fsShowList, setFsShowList] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1.0);
   const audioRef = useRef<HTMLAudioElement>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const activeCueRef = useRef<number>(-1);
@@ -449,6 +463,20 @@ export default function AudioPlayer({
     }
   }, [isPlaying]);
 
+  const cycleSpeed = useCallback(() => {
+    setPlaybackRate((prev) => {
+      const idx = SPEEDS.indexOf(prev);
+      return SPEEDS[(idx + 1) % SPEEDS.length];
+    });
+  }, []);
+
+  // Sync playbackRate to audio element
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.playbackRate = playbackRate;
+    }
+  }, [playbackRate]);
+
   // Reset sentence repeat when lesson changes
   useEffect(() => {
     setIsRepeating(false);
@@ -493,9 +521,13 @@ export default function AudioPlayer({
             setShowTranscript((v) => !v);
           }
           break;
-        case "KeyR":
+        case "KeyL":
           e.preventDefault();
           if (currentCueIndex >= 0) setIsRepeating((v) => !v);
+          break;
+        case "KeyS":
+          e.preventDefault();
+          cycleSpeed();
           break;
         case "KeyF":
           e.preventDefault();
@@ -512,7 +544,7 @@ export default function AudioPlayer({
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [togglePlay, onPrev, onNext, currentCueIndex, isFullscreenTranscript]);
+  }, [togglePlay, onPrev, onNext, currentCueIndex, isFullscreenTranscript, cycleSpeed, cues.length]);
 
   const savePosition = useCallback(() => {
     if (audioRef.current) {
@@ -547,6 +579,7 @@ export default function AudioPlayer({
     if (audioRef.current) {
       setDuration(audioRef.current.duration);
       setIsLoaded(true);
+      audioRef.current.playbackRate = playbackRate;
       // Restore last position
       try {
         const saved = localStorage.getItem(`lingmaster_pos_${lesson.id}`);
@@ -747,6 +780,14 @@ export default function AudioPlayer({
                     <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
                   </svg>
                 </button>
+
+                <button
+                  onClick={cycleSpeed}
+                  className="w-10 h-10 rounded-full flex items-center justify-center shadow-sm hover:shadow-md hover:scale-105 active:scale-95 transition-all bg-[var(--paper-deep)] text-[var(--ink-muted)] hover:bg-[var(--terracotta)] hover:text-white"
+                  title="切换速度 (S)"
+                >
+                  <span className="text-xs font-bold tabular-nums">{playbackRate.toFixed(1)}x</span>
+                </button>
               </div>
             </div>
 
@@ -882,6 +923,7 @@ export default function AudioPlayer({
           isPlaying={isPlaying}
           isRepeating={isRepeating}
           playMode={playMode}
+          playbackRate={playbackRate}
           togglePlay={togglePlay}
           onPrev={onPrev}
           onNext={onNext}
@@ -889,6 +931,7 @@ export default function AudioPlayer({
           seekToCue={seekToCue}
           setPlayMode={setPlayMode}
           setIsRepeating={setIsRepeating}
+          cycleSpeed={cycleSpeed}
           showList={fsShowList}
           setShowList={setFsShowList}
           onClose={() => setIsFullscreenTranscript(false)}

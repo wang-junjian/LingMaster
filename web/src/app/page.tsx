@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from "react";
 import AudioPlayer from "@/components/AudioPlayer";
+import { useTheme, type Theme } from "@/components/ThemeProvider";
 
 interface Book {
   id: number;
@@ -13,6 +14,7 @@ interface Unit {
   book_id: number;
   name: string;
   sortOrder: number;
+  isVirtual?: boolean;
 }
 
 interface Lesson {
@@ -91,6 +93,7 @@ export default function Home() {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [lessonAutoPlay, setLessonAutoPlay] = useState(true);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   // Load data from JSON and restore state
   useEffect(() => {
@@ -106,13 +109,23 @@ export default function Home() {
           if (saved) {
             const state = JSON.parse(saved);
             const bookExists = json.books.some((b) => b.id === state.selectedBook);
-            const unitExists = json.units.some((u) => u.id === state.selectedUnit);
+
+            // Migrate old -1 state to new virtual unit id
+            let selectedUnit = state.selectedUnit;
+            if (selectedUnit === -1 && state.selectedBook) {
+              const virtualUnit = json.units.find(
+                (u) => u.book_id === state.selectedBook && u.isVirtual
+              );
+              if (virtualUnit) selectedUnit = virtualUnit.id;
+            }
+
+            const unitExists = json.units.some((u) => u.id === selectedUnit);
             const lessonExists = json.lessons.some((l) => l.id === state.selectedLessonId);
 
             if (bookExists) {
               setSelectedBook(state.selectedBook);
               if (unitExists) {
-                setSelectedUnit(state.selectedUnit);
+                setSelectedUnit(selectedUnit);
                 if (lessonExists) {
                   const lesson = json.lessons.find((l) => l.id === state.selectedLessonId);
                   if (lesson) setSelectedLesson(lesson);
@@ -181,9 +194,21 @@ export default function Home() {
     setLessonAutoPlay(false);
     if (!data) return;
 
-    const unitLessons = data.lessons
-      .filter((l) => l.unit_id === unitId)
-      .sort((a, b) => a.name.localeCompare(b.name));
+    const unitData = data.units.find((u) => u.id === unitId);
+
+    let unitLessons;
+    if (unitData?.isVirtual) {
+      const unitIds = data.units
+        .filter((u) => u.book_id === selectedBook && !u.isVirtual)
+        .map((u) => u.id);
+      unitLessons = data.lessons
+        .filter((l) => unitIds.includes(l.unit_id) && l.type === "word")
+        .sort((a, b) => a.name.localeCompare(b.name));
+    } else {
+      unitLessons = data.lessons
+        .filter((l) => l.unit_id === unitId)
+        .sort((a, b) => a.name.localeCompare(b.name));
+    }
 
     // Try restore last lesson for this unit
     let targetLesson: Lesson | null = null;
@@ -197,7 +222,7 @@ export default function Home() {
       // Ignore
     }
 
-    // Fallback to first lesson of the unit
+    // Fallback to first lesson
     if (!targetLesson && unitLessons.length > 0) {
       targetLesson = unitLessons[0];
     }
@@ -225,9 +250,10 @@ export default function Home() {
   // Filter lessons for selected unit
   const lessons = useMemo(() => {
     if (!data || !selectedBook) return [];
-    if (selectedUnit === -1) {
+    const unitData = data.units.find((u) => u.id === selectedUnit);
+    if (unitData?.isVirtual) {
       const unitIds = data.units
-        .filter((u) => u.book_id === selectedBook)
+        .filter((u) => u.book_id === selectedBook && !u.isVirtual)
         .map((u) => u.id);
       return data.lessons
         .filter((l) => unitIds.includes(l.unit_id) && l.type === "word")
@@ -290,9 +316,28 @@ export default function Home() {
               以声音为媒介，重新发现英语之美
             </p>
           </div>
-          <div className="hidden md:block text-right">
-            <div className="font-display text-4xl text-[var(--terracotta)]/20 leading-none">7</div>
-            <div className="text-xs text-[var(--ink-faint)] mt-1 uppercase tracking-widest">本教材</div>
+          <div className="hidden md:flex items-end pb-1">
+            {/* Theme switcher */}
+            <div className="flex items-center gap-2">
+              {([
+                { id: "warm", label: "暖纸", color: "#f7f3ed" },
+                { id: "midnight", label: "深夜", color: "#141820" },
+                { id: "moss", label: "苔藓", color: "#f0f2ed" },
+                { id: "ocean", label: "雾蓝", color: "#eef1f4" },
+              ] as { id: Theme; label: string; color: string }[]).map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setTheme(t.id)}
+                  className={`w-6 h-6 rounded-full border border-[var(--ink-faint)]/30 cursor-pointer transition-all hover:scale-110 ${
+                    theme === t.id
+                      ? "ring-2 ring-[var(--terracotta)] ring-offset-2 ring-offset-[var(--paper)]"
+                      : ""
+                  }`}
+                  style={{ background: t.color }}
+                  title={t.label}
+                />
+              ))}
+            </div>
           </div>
         </div>
 
@@ -329,7 +374,7 @@ export default function Home() {
                 </h2>
               </div>
 
-              <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto pr-1">
+              <div className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto p-2">
                 {units.map((unit) => (
                   <button
                     key={unit.id}
@@ -343,27 +388,8 @@ export default function Home() {
                     {unit.name}
                   </button>
                 ))}
-                {units.length === 0 && (
+                {units.filter((u) => !u.isVirtual).length === 0 && (
                   <p className="text-[var(--ink-faint)] text-sm px-4 py-3">该教材暂无单元数据</p>
-                )}
-                {units.length > 0 && (
-                  <>
-                    <div className="h-px bg-[var(--ink-faint)]/15 my-2 mx-4" />
-                    <button
-                      onClick={() => {
-                        setSelectedUnit(-1);
-                        setSelectedLesson(null);
-                      }}
-                      className={`w-full text-left px-4 py-3 rounded-xl text-sm transition-all duration-200 flex items-center gap-2 cursor-pointer ${
-                        selectedUnit === -1
-                          ? "bg-[var(--sage-pale)] text-[var(--sage)] font-medium shadow-sm"
-                          : "text-[var(--ink-muted)] hover:text-[var(--ink-soft)] hover:bg-[var(--paper-deep)]"
-                      }`}
-                    >
-                      <span>📖</span>
-                      <span>全部单词</span>
-                    </button>
-                  </>
                 )}
               </div>
             </div>
@@ -375,7 +401,7 @@ export default function Home() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-[var(--ink)]">
-                  {selectedUnit === -1 ? "单词汇总" : selectedUnitName || "课程"}
+                  {selectedUnitName || "课程"}
                 </h2>
                 <p className="text-sm text-[var(--ink-faint)] mt-1">
                   {lessons.length} 个音频课程
