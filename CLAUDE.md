@@ -4,38 +4,42 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-LingMaster is an immersive English learning application. It consists of:
-- **`web/`** — Next.js 16 web app (frontend + API routes) for browsing and playing audio lessons
+LingMaster is an immersive English learning application built with Next.js 16. It is a single-project repository (not a Monorepo).
+
+- **`src/`** — Next.js 16 web app source code (App Router, React 19, TypeScript 5)
+- **`public/`** — Static assets including `data.json` and `audio/` symlink to `SeniorHighSchool/`
 - **`scripts/`** — Python scripts for scanning audio files and managing the database
 - **`SeniorHighSchool/`** — Raw data source: high school English textbook MP3 files organized by book/unit
 - **`lingmaster.db`** — SQLite database storing books, units, and lessons
 
 ## Tech Stack
 
-- **Frontend/Backend**: Next.js 16 (App Router), React 19, TypeScript 5, Tailwind CSS v4
-- **Database**: `better-sqlite3` (read-only in the web app)
+- **Frontend**: Next.js 16 (App Router, static export), React 19, TypeScript 5, Tailwind CSS v4
+- **Testing**: Jest 30 + @testing-library/react + ts-jest
+- **Data**: Static JSON (`public/data.json`) exported from SQLite database
 - **Path alias**: `@/*` maps to `./src/*`
 
 ## Common Commands
 
-All web commands must be run from the `web/` directory:
+All commands run from the project root:
 
 ```bash
-cd web
-
 # Development server
 npm run dev
 
-# Production build
+# Production build (static export to dist/)
 npm run build
 
 # ESLint
 npm run lint
+
+# Tests
+npm run test
+npm run test:watch
+npm run test:coverage
 ```
 
-There is no test framework configured yet.
-
-Python scripts are run directly from the `scripts/` directory:
+Python scripts are run from the `scripts/` directory:
 
 ```bash
 cd scripts
@@ -48,22 +52,31 @@ python scan_audio.py
 
 # Merge duplicate units
 python fix_duplicates.py
+
+# Export database to public/data.json for the frontend
+python export_to_json.py
 ```
 
 ## Architecture
 
-### Web App (`web/`)
+### Frontend (`src/`)
 
-**Frontend (`src/app/page.tsx`)**: A client-side React component that fetches books/units/lessons via API and renders a three-panel layout: book selector → unit list → lesson playlist with an `AudioPlayer` component.
+**Entry (`src/app/page.tsx`)**: A client-side React component that fetches `data.json` and renders a three-panel layout: book selector → unit list → lesson playlist with an `AudioPlayer` component.
 
-**API Routes (`src/app/api/`)**:
-- `GET /api/books` — List all textbooks
-- `GET /api/units?bookId=` — List units for a book (sorted: Welcome Unit first, then regular units, then Workbook units)
-- `GET /api/lessons?unitId=` — List lessons for a unit
-- `GET /api/lessons?bookId=&type=word` — List all word-type lessons for a book (used by the special "单词" mode when `selectedUnit === -1`)
-- `GET /api/audio?path=` — Stream an MP3 file with HTTP Range support (reads directly from filesystem using the absolute path stored in the database)
+**Components**:
+- `src/components/layout/` — BookSelector, Header, Sidebar
+- `src/components/lesson/` — LessonCard
+- `src/components/player/` — AudioPlayer, Controls, FullscreenPlayer, ProgressBar, Transcript
+- `src/components/ui/` — Icon
+- `src/components/ThemeProvider.tsx` — Theme context provider
 
-**Database Connection (`src/lib/db.ts`)**: Opens `lingmaster.db` in **read-only** mode. The path is resolved via `process.env.LINGMASTER_DB_PATH` or falls back to `process.cwd()/../lingmaster.db`. If you need to write to the database from the web app, you must change the `readonly` option.
+**Hooks**:
+- `src/hooks/useAppState.ts` — Global state management
+- `src/hooks/useAudioPlayer.ts` — Audio playback logic
+- `src/hooks/useKeyboardShortcuts.ts` — Keyboard shortcuts
+- `src/hooks/useLocalStorage.ts` — localStorage persistence
+
+**Static Export**: The app is built with `output: 'export'` and `distDir: 'dist'`. It reads data from `/data.json` and audio files from `/audio/` (served as static assets).
 
 ### Data Pipeline (`scripts/`)
 
@@ -77,6 +90,8 @@ The typical workflow for adding new audio content:
 
 4. **`fix_duplicates.py`** — Merges duplicate units (same name, different ID) by keeping the first and reassigning its lessons.
 
+5. **`export_to_json.py`** — Exports the database to `public/data.json` for the frontend to consume.
+
 ### Database Schema
 
 | Table | Key Fields |
@@ -85,14 +100,17 @@ The typical workflow for adding new audio content:
 | `units` | `id`, `book_id`, `name` (e.g. "Unit 1", "Welcome Unit", "Workbook U1") |
 | `lessons` | `id`, `unit_id`, `name`, `audio_path` (absolute filesystem path), `type` ("text" or "word") |
 
-### Audio Streaming
+### Audio & Subtitles
 
-The `audio` API route streams MP3 files directly from the filesystem path stored in `lessons.audio_path`. It supports HTTP Range requests for seeking. The audio path is an **absolute path** on the local filesystem, not a URL.
+- Audio files are served as static assets via the `public/audio/` symlink pointing to `SeniorHighSchool/`.
+- Subtitle files (`.vtt`) are expected alongside `.mp3` files with the same base name.
+- `src/lib/utils.ts::getVttPath()` converts an audio path to its corresponding VTT path.
 
 ## Important Notes
 
-- **`lingmaster.db` is gitignored** and must exist locally for the web app to run.
+- **`lingmaster.db` is gitignored** and must exist locally.
 - **`SeniorHighSchool/` and `scripts/` are gitignored** — these are large local assets, not tracked in git.
-- **Hardcoded paths** appear in `db.ts` (via environment variable with fallback), `scan_audio.py` (`AUDIO_ROOT` resolved relative to script location), and `process_audio.py` (`MODEL_DIR` via environment variable).
-- The web app depends on the Python data pipeline having already populated `lingmaster.db`. The web app itself does not write to the database.
-- `scan_audio.py` **deletes all existing data** before re-scanning. Run with caution.
+- **`public/data.json` is gitignored** — it is a generated file from `export_to_json.py`.
+- **`public/audio` is a symlink** to `../SeniorHighSchool`. Do not commit the symlink target.
+- **`scan_audio.py` deletes all existing data** before re-scanning. Run with caution.
+- The frontend does not connect to the database directly; it reads from `data.json`.

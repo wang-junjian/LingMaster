@@ -8,15 +8,12 @@ lingmaster.db
 
 # Dependencies
 node_modules/
-/web/node_modules/
 
 # Next.js build output
 .next/
-/web/.next/
 out/
-/web/out/
 build/
-/web/build/
+dist/
 
 # Debug and Logs
 npm-debug.log*
@@ -38,11 +35,9 @@ yarn-error.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
-/web/next-env.d.ts
 
 # Testing
 coverage/
-/web/coverage/
 
 # Misc
 .eslintcache
@@ -50,3 +45,6 @@ coverage/
 .DS_Store
 Thumbs.db
 *.zip
+
+# Generated files
+public/data.json
