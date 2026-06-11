@@ -5,7 +5,7 @@
   "identifier": "com.lingmaster.app",
   "build": {
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "",
+    "beforeBuildCommand": "npm run build && rm -rf dist/audio",
     "frontendDist": "../dist",
     "devUrl": "http://localhost:3000"
   },

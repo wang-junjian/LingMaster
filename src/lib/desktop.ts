@@ -46,9 +46,10 @@ export async function loadDataJson(): Promise<AppData> {
  */
 export async function loadVtt(audioPath: string): Promise<string> {
   const vttPath = audioPath.replace(/\.mp3$/i, ".vtt");
+  const url = audioBaseUrl ? `${audioBaseUrl}${encodeURI(vttPath)}` : encodeURI(vttPath);
 
   try {
-    const res = await fetch(encodeURI(vttPath));
+    const res = await fetch(url);
     if (!res.ok) return "";
     return res.text();
   } catch {
