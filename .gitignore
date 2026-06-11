@@ -5,6 +5,7 @@ scripts/
 # Application files
 lingmaster.db
 .DS_Store
+docs/
 
 # Dependencies
 node_modules/
@@ -48,3 +49,6 @@ Thumbs.db
 
 # Generated files
 public/data.json
+
+# Rust build output
+src-tauri/target/

@@ -6,7 +6,8 @@ import {
   useMemo,
 } from "react";
 import type { Cue, PlayMode } from "@/lib/types";
-import { parseVTT, getVttPath } from "@/lib/utils";
+import { loadVtt } from "@/lib/desktop";
+import { parseVTT } from "@/lib/utils";
 
 const SPEEDS = [0.8, 1.0, 1.2];
 
@@ -47,15 +48,9 @@ export function useAudioPlayer({
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      const vttPath = getVttPath(audioPath);
       try {
-        const r = await fetch(vttPath);
-        if (!r.ok) {
-          if (!cancelled) setCues([]);
-          return;
-        }
-        const text = await r.text();
-        if (!cancelled) setCues(parseVTT(text));
+        const text = await loadVtt(audioPath);
+        if (!cancelled) setCues(text ? parseVTT(text) : []);
       } catch {
         if (!cancelled) setCues([]);
       }

@@ -5,6 +5,7 @@ import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useScrollToCue } from "@/hooks/useScrollToCue";
 import { formatTime } from "@/lib/utils";
+import { getAudioUrl, initDesktopAudio } from "@/lib/desktop";
 import { Controls } from "@/components/player/Controls";
 import { ProgressBar } from "@/components/player/ProgressBar";
 import { Transcript } from "@/components/player/Transcript";
@@ -34,6 +35,7 @@ export default function AudioPlayer({
 }: AudioPlayerProps) {
   const [showTranscript, setShowTranscript] = useState(false);
   const [isFullscreenTranscript, setIsFullscreenTranscript] = useState(false);
+  const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
 
@@ -111,6 +113,32 @@ export default function AudioPlayer({
     ]
   );
 
+  // Initialize audio URL (desktop needs async HTTP server port)
+  useEffect(() => {
+    let cancelled = false;
+    const init = async () => {
+      console.log("[AudioPlayer] Init desktop audio for:", lesson.audio_path);
+      try {
+        await initDesktopAudio();
+        const url = getAudioUrl(lesson.audio_path);
+        console.log("[AudioPlayer] Audio URL resolved:", url);
+        if (!cancelled) {
+          setAudioSrc(url);
+        }
+      } catch (err) {
+        console.error("[AudioPlayer] Failed to init audio:", err);
+        // Fallback to encoded path
+        if (!cancelled) {
+          setAudioSrc(encodeURI(lesson.audio_path));
+        }
+      }
+    };
+    init();
+    return () => {
+      cancelled = true;
+    };
+  }, [lesson.audio_path]);
+
   // Auto-focus player card on mount
   useEffect(() => {
     playerRef.current?.focus();
@@ -138,10 +166,20 @@ export default function AudioPlayer({
 
         <audio
           ref={audioRef}
-          src={lesson.audio_path}
-          autoPlay={autoPlay}
+          src={audioSrc || ""}
+          autoPlay={autoPlay && audioSrc !== null}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
+          onError={(e) => {
+            const audioEl = e.currentTarget;
+            console.error("Audio load error:", {
+              src: audioEl.src,
+              error: audioEl.error?.code,
+              message: audioEl.error?.message,
+              networkState: audioEl.networkState,
+              readyState: audioEl.readyState,
+            });
+          }}
           onEnded={() => {
             handleEnded();
             savePosition();

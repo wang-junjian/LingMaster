@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/layout/Sidebar";
 import { BookSelector } from "@/components/layout/BookSelector";
 import { LessonCard } from "@/components/lesson/LessonCard";
 import { useAppState } from "@/hooks/useAppState";
+import { loadDataJson, initDesktopAudio } from "@/lib/desktop";
 import type { AppData } from "@/lib/types";
 
 function SkeletonCard() {
@@ -43,13 +44,10 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetch("/data.json")
-      .then((res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-        }
-        return res.json();
-      })
+    initDesktopAudio().catch((err) => {
+      console.error("Failed to init desktop audio:", err);
+    });
+    loadDataJson()
       .then((json: AppData) => setData(json))
       .catch((err) => {
         console.error("Failed to load data:", err);
