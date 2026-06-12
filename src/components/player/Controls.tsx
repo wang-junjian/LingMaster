@@ -66,20 +66,8 @@ export const Controls = React.memo(function Controls({
   const s = sizeMap[size];
 
   return (
-    <div className="flex items-center justify-between w-full">
-      <button
-        onClick={togglePlay}
-        disabled={!isLoaded}
-        className={`${s.play} ${baseBtn} bg-[var(--terracotta)] text-white shadow-md hover:shadow-lg`}
-        aria-label={isPlaying ? UI.player.pause : UI.player.play}
-      >
-        {isPlaying ? (
-          <PauseIcon className={s.playIcon} />
-        ) : (
-          <PlayIcon className={s.playIcon} />
-        )}
-      </button>
-
+    <div className="flex items-center justify-center gap-5 w-full">
+      {/* Core playback controls */}
       <div className="flex items-center gap-3">
         <button
           onClick={onPrev}
@@ -91,6 +79,34 @@ export const Controls = React.memo(function Controls({
           <PrevIcon className={s.icon} />
         </button>
 
+        <button
+          onClick={togglePlay}
+          disabled={!isLoaded}
+          className={`${s.play} ${baseBtn} bg-[var(--terracotta)] text-white shadow-md hover:shadow-lg`}
+          aria-label={isPlaying ? UI.player.pause : UI.player.play}
+        >
+          {isPlaying ? (
+            <PauseIcon className={s.playIcon} />
+          ) : (
+            <PlayIcon className={s.playIcon} />
+          )}
+        </button>
+
+        <button
+          onClick={onNext}
+          disabled={!isLoaded}
+          className={`${s.nav} ${baseBtn} bg-[var(--terracotta)] text-white`}
+          title={UI.player.next}
+          aria-label={UI.player.next}
+        >
+          <NextIcon className={s.icon} />
+        </button>
+      </div>
+
+      <div className="w-px h-6 bg-[var(--ink-faint)]/20" aria-hidden="true" />
+
+      {/* Playback settings */}
+      <div className="flex items-center gap-3">
         <button
           onClick={() => setPlayMode((m) => (m === "sequence" ? "loop" : "sequence"))}
           className={`${s.nav} ${baseBtn} ${
@@ -106,16 +122,6 @@ export const Controls = React.memo(function Controls({
         </button>
 
         <button
-          onClick={onNext}
-          disabled={!isLoaded}
-          className={`${s.nav} ${baseBtn} bg-[var(--terracotta)] text-white`}
-          title={UI.player.next}
-          aria-label={UI.player.next}
-        >
-          <NextIcon className={s.icon} />
-        </button>
-
-        <button
           onClick={cycleSpeed}
           className={`${s.nav} ${baseBtn} bg-[var(--paper-deep)] text-[var(--ink-muted)] hover:bg-[var(--terracotta)] hover:text-white`}
           title={UI.player.speedTitle}
@@ -125,8 +131,11 @@ export const Controls = React.memo(function Controls({
             {playbackRate.toFixed(1)}x
           </span>
         </button>
+      </div>
 
-        {showRepeat && currentCueIndex >= 0 && (
+      {showRepeat && currentCueIndex >= 0 && (
+        <>
+          <div className="w-px h-6 bg-[var(--ink-faint)]/20" aria-hidden="true" />
           <button
             onClick={() => setIsRepeating((v) => !v)}
             className={`${s.nav} ${baseBtn} ${
@@ -140,8 +149,8 @@ export const Controls = React.memo(function Controls({
           >
             <RepeatIcon className="w-3 h-3" />
           </button>
-        )}
-      </div>
+        </>
+      )}
     </div>
   );
 });

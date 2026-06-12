@@ -62,12 +62,14 @@ export default function Home() {
     selectedLesson,
     lessonAutoPlay,
     isBookModalOpen,
+    isFullscreenTranscript,
     units,
     lessons,
     selectedUnitName,
     setSelectedLesson,
     setLessonAutoPlay,
     setIsBookModalOpen,
+    setIsFullscreenTranscript,
     selectUnitLessons,
     handleBookChange,
     handlePrevLesson,
@@ -169,6 +171,8 @@ export default function Home() {
                 autoPlay={lessonAutoPlay}
                 onPrev={handlePrevLesson}
                 onNext={handleNextLesson}
+                isFullscreenTranscript={isFullscreenTranscript}
+                onFullscreenTranscriptChange={setIsFullscreenTranscript}
               />
             )}
 

@@ -36,9 +36,8 @@ export const PLAYBACK_SPEEDS = [0.8, 1.0, 1.2] as const;
 export const DEFAULT_PLAYBACK_RATE = 1.0;
 
 // Player timing / UX
-export const SAVE_POSITION_INTERVAL_MS = 3000;
 export const SCROLL_TO_CUE_DELAY_MS = 220;
-export const TRANSCRIPT_MAX_HEIGHT = "240px";
+export const TRANSCRIPT_MAX_HEIGHT = "200px";
 export const PROGRESS_FALLBACK_MAX = 100;
 
 // Visualizer animation delays used in AudioPlayer.

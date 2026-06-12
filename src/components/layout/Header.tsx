@@ -1,6 +1,5 @@
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { THEME_META } from "@/lib/themes";
-import { UI } from "@/lib/uiStrings";
 import type { Theme } from "@/lib/types";
 
 export function Header() {
@@ -15,9 +14,6 @@ export function Header() {
           <h1 className="font-display text-5xl md:text-6xl text-[var(--ink)] tracking-tight leading-none">
             LingMaster
           </h1>
-          <p className="font-serif text-[var(--ink-muted)] mt-3 text-lg tracking-wide">
-            {UI.app.description}
-          </p>
         </div>
         <div className="hidden md:flex items-end pb-1">
           <div className="flex items-center gap-2">

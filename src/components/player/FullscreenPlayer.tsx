@@ -31,6 +31,8 @@ interface FullscreenPlayerProps {
   onClose: () => void;
 }
 
+const CONTROLS_HIDE_DELAY_MS = 3000;
+
 export const FullscreenPlayer = React.memo(function FullscreenPlayer({
   lesson,
   cues,
@@ -55,13 +57,46 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
   onClose,
 }: FullscreenPlayerProps) {
   const listRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const controlsTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showList, setShowList] = useState(false);
+  const [showControls, setShowControls] = useState(!isPlaying);
 
   useScrollToCue({
     containerRef: listRef,
     currentCueIndex,
     enabled: showList,
   });
+
+  // Sync controls visibility with play state: always show when paused
+  useEffect(() => {
+    setShowControls(!isPlaying);
+  }, [isPlaying]);
+
+  // Hide controls after inactivity during playback
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
+    const handleMouseMove = () => {
+      if (!isPlaying) return;
+      setShowControls(true);
+      if (controlsTimerRef.current) {
+        clearTimeout(controlsTimerRef.current);
+      }
+      controlsTimerRef.current = setTimeout(() => {
+        setShowControls(false);
+      }, CONTROLS_HIDE_DELAY_MS);
+    };
+
+    container.addEventListener("mousemove", handleMouseMove);
+    return () => {
+      container.removeEventListener("mousemove", handleMouseMove);
+      if (controlsTimerRef.current) {
+        clearTimeout(controlsTimerRef.current);
+      }
+    };
+  }, [isPlaying]);
 
   // Close on Escape
   useEffect(() => {
@@ -74,8 +109,17 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
+  const controlsTransitionClass = showControls
+    ? "opacity-100 translate-y-0 pointer-events-auto"
+    : "opacity-0 -translate-y-4 pointer-events-none";
+
+  const bottomControlsTransitionClass = showControls
+    ? "opacity-100 translate-y-0 pointer-events-auto"
+    : "opacity-0 translate-y-4 pointer-events-none";
+
   return (
     <div
+      ref={containerRef}
       className="fixed inset-0 z-[100] flex flex-col"
       style={{ background: "var(--paper)" }}
       role="dialog"
@@ -83,8 +127,10 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
       aria-label={UI.player.fullscreen}
     >
       {/* Top bar */}
-      <div className="flex items-center justify-between px-6 py-3 flex-shrink-0 gap-4">
-        <h3 className="font-serif text-sm font-semibold text-[var(--ink-muted)] truncate">
+      <div
+        className={`flex items-center justify-between px-6 pt-4 pb-2 flex-shrink-0 gap-4 transition-all duration-500 ${controlsTransitionClass}`}
+      >
+        <h3 className="font-serif text-lg font-semibold text-[var(--ink-muted)] truncate">
           {lesson.name}
         </h3>
 
@@ -106,7 +152,7 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
             showRepeat
           />
           <div className="w-px h-5 bg-[var(--ink-faint)]/20 mx-1" />
-          <span className="text-xs text-[var(--ink-faint)] font-medium tabular-nums">
+          <span className="text-xs text-[var(--ink-faint)] font-medium tabular-nums whitespace-nowrap flex-shrink-0">
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
           <button
@@ -121,7 +167,9 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
       </div>
 
       {/* Progress bar */}
-      <div className="px-6 py-2 flex-shrink-0">
+      <div
+        className={`px-6 py-1 flex-shrink-0 transition-all duration-500 ${controlsTransitionClass}`}
+      >
         <ProgressBar
           currentTime={currentTime}
           duration={duration}
@@ -150,7 +198,9 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
       </div>
 
       {/* Toggle list */}
-      <div className="flex-shrink-0 flex justify-center pb-2">
+      <div
+        className={`flex-shrink-0 flex justify-center pb-2 transition-all duration-500 ${bottomControlsTransitionClass}`}
+      >
         <button
           onClick={() => setShowList((v) => !v)}
           className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--terracotta)] hover:bg-[var(--paper-deep)] transition-all cursor-pointer"
@@ -170,7 +220,7 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
           ref={listRef}
           role="region"
           aria-label={UI.player.transcriptRegion}
-          className="flex-shrink-0 max-h-[35vh] overflow-y-auto px-6 pb-4 border-t border-[var(--ink-faint)]/10 pt-3 animate-in fade-in slide-in-from-bottom-2 duration-200"
+          className={`flex-shrink-0 max-h-[35vh] overflow-y-auto px-6 pb-4 border-t border-[var(--ink-faint)]/10 pt-3 animate-in fade-in slide-in-from-bottom-2 duration-200 transition-all duration-500 ${bottomControlsTransitionClass}`}
         >
           <div className="max-w-4xl mx-auto space-y-1">
             {cues.map((cue, index) => {

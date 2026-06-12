@@ -11,7 +11,6 @@ import {
   LOCALSTORAGE_PREFIX,
   PLAYBACK_SPEEDS,
   PROGRESS_FALLBACK_MAX,
-  SAVE_POSITION_INTERVAL_MS,
   SCROLL_TO_CUE_DELAY_MS,
   SUBTITLE_EXT,
   TRANSCRIPT_MAX_HEIGHT,
@@ -36,7 +35,7 @@ describe("constants", () => {
   it("builds storage keys with prefix", () => {
     expect(makeStorageKey("state")).toBe(`${LOCALSTORAGE_PREFIX}_state`);
     expect(makeStorageKey("unit", "12")).toBe(`${LOCALSTORAGE_PREFIX}_unit_12`);
-    expect(makeStorageKey("pos", "99")).toBe(`${LOCALSTORAGE_PREFIX}_pos_99`);
+    expect(makeStorageKey("setting", "99")).toBe(`${LOCALSTORAGE_PREFIX}_setting_99`);
   });
 
   it("exposes playback speeds with a sensible default", () => {
@@ -45,7 +44,6 @@ describe("constants", () => {
   });
 
   it("exposes UX magic numbers", () => {
-    expect(typeof SAVE_POSITION_INTERVAL_MS).toBe("number");
     expect(typeof SCROLL_TO_CUE_DELAY_MS).toBe("number");
     expect(typeof PROGRESS_FALLBACK_MAX).toBe("number");
     expect(TRANSCRIPT_MAX_HEIGHT).toBeTruthy();

@@ -10,6 +10,7 @@ export function useAppState(data: AppData | null) {
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null);
   const [lessonAutoPlay, setLessonAutoPlay] = useState(true);
   const [isBookModalOpen, setIsBookModalOpen] = useState(false);
+  const [isFullscreenTranscript, setIsFullscreenTranscript] = useState(false);
   const [hasInitialized, setHasInitialized] = useState(false);
 
   // Initialize state from localStorage or defaults
@@ -218,6 +219,7 @@ export function useAppState(data: AppData | null) {
     selectedLesson,
     lessonAutoPlay,
     isBookModalOpen,
+    isFullscreenTranscript,
     units,
     lessons,
     selectedBookName,
@@ -227,6 +229,7 @@ export function useAppState(data: AppData | null) {
     setSelectedLesson,
     setLessonAutoPlay,
     setIsBookModalOpen,
+    setIsFullscreenTranscript,
     selectUnitLessons,
     handleBookChange,
     handlePrevLesson,

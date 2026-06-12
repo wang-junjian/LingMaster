@@ -61,7 +61,7 @@ export function BookSelector({
           <button
             ref={closeButtonRef}
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--paper-deep)] transition-all cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--paper-deep)] transition-all cursor-pointer outline-none focus:outline-none focus:ring-0"
             aria-label={UI.bookSelector.close}
           >
             <CloseIcon />
@@ -89,11 +89,11 @@ export function BookSelector({
               <div
                 className={`${BOOK_COVER_CLASSES[index % BOOK_COVER_CLASSES.length]} aspect-[3/4] flex flex-col items-center justify-center p-3`}
               >
-                <span className="font-display text-2xl text-white/90 leading-tight">
-                  {book.name.slice(0, 2)}
+                <span className="font-display text-xl text-white/90 leading-tight">
+                  {book.name.split(" ")[0]}
                 </span>
                 <span className="text-[11px] text-white/70 mt-1 font-medium text-center leading-tight">
-                  {book.name}
+                  {book.name.split(" ").slice(1).join(" ") || book.name}
                 </span>
               </div>
               {selectedBook === book.id && (

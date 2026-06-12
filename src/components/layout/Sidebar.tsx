@@ -1,6 +1,5 @@
 import React from "react";
 import type { Book, Unit } from "@/lib/types";
-import { BOOK_COVER_CLASSES } from "@/lib/constants";
 import { UI } from "@/lib/uiStrings";
 import { ChevronDownIcon } from "@/components/ui/Icon";
 
@@ -23,7 +22,6 @@ export const Sidebar = React.memo(function Sidebar({
 }: SidebarProps) {
   const selectedBookName =
     books.find((b) => b.id === selectedBook)?.name ?? "";
-  const bookIndex = books.findIndex((b) => b.id === selectedBook);
 
   return (
     <aside className="lg:col-span-3">
@@ -33,16 +31,8 @@ export const Sidebar = React.memo(function Sidebar({
           className="w-full mb-4 card-paper rounded-xl px-4 py-3 flex items-center gap-3 text-left cursor-pointer hover:shadow-lg transition-all"
           aria-label={UI.sidebar.currentBookAria(selectedBookName)}
         >
-          <div
-            className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-display font-bold text-white flex-shrink-0 ${
-              BOOK_COVER_CLASSES[bookIndex >= 0 ? bookIndex % BOOK_COVER_CLASSES.length : 0]
-            }`}
-            aria-hidden="true"
-          >
-            {selectedBookName.slice(0, 2)}
-          </div>
           <div className="min-w-0 flex-1">
-            <p className="font-serif text-sm font-semibold text-[var(--ink)] truncate">
+            <p className="font-serif text-base font-semibold text-[var(--ink)] truncate">
               {selectedBookName}
             </p>
             <p className="text-xs text-[var(--ink-faint)]">{UI.sidebar.switchBook}</p>

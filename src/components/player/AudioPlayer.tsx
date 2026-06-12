@@ -4,7 +4,6 @@ import { useEffect, useState, useRef } from "react";
 import { useAudioPlayer } from "@/hooks/useAudioPlayer";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useScrollToCue } from "@/hooks/useScrollToCue";
-import { formatTime } from "@/lib/utils";
 import { getAudioUrl, initDesktopAudio } from "@/lib/desktop";
 import { SCROLL_TO_CUE_DELAY_MS } from "@/lib/constants";
 import { UI } from "@/lib/uiStrings";
@@ -27,6 +26,8 @@ interface AudioPlayerProps {
   autoPlay?: boolean;
   onPrev: () => void;
   onNext: () => void;
+  isFullscreenTranscript: boolean;
+  onFullscreenTranscriptChange: (value: boolean) => void;
 }
 
 export default function AudioPlayer({
@@ -34,9 +35,10 @@ export default function AudioPlayer({
   autoPlay = true,
   onPrev,
   onNext,
+  isFullscreenTranscript,
+  onFullscreenTranscriptChange,
 }: AudioPlayerProps) {
   const [showTranscript, setShowTranscript] = useState(false);
-  const [isFullscreenTranscript, setIsFullscreenTranscript] = useState(false);
   const [audioSrc, setAudioSrc] = useState<string | null>(null);
   const transcriptRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<HTMLDivElement>(null);
@@ -65,7 +67,6 @@ export default function AudioPlayer({
     handleEnded,
     onPlay,
     onPause,
-    savePosition,
   } = useAudioPlayer({
     lessonId: lesson.id,
     audioPath: lesson.audio_path,
@@ -97,10 +98,10 @@ export default function AudioPlayer({
       },
       KeyS: () => cycleSpeed(),
       KeyF: () => {
-        if (cues.length > 0) setIsFullscreenTranscript((v) => !v);
+        if (cues.length > 0) onFullscreenTranscriptChange(!isFullscreenTranscript);
       },
       Escape: () => {
-        if (isFullscreenTranscript) setIsFullscreenTranscript(false);
+        if (isFullscreenTranscript) onFullscreenTranscriptChange(false);
       },
     },
     [
@@ -158,7 +159,7 @@ export default function AudioPlayer({
       >
         {/* Fullscreen button */}
         <button
-          onClick={() => setIsFullscreenTranscript(true)}
+          onClick={() => onFullscreenTranscriptChange(true)}
           className="absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer text-[var(--ink-faint)] hover:text-[var(--terracotta)] hover:bg-[var(--terracotta-pale)]"
           title={UI.player.fullscreenTitle}
           aria-label={UI.player.fullscreen}
@@ -184,12 +185,10 @@ export default function AudioPlayer({
           }}
           onEnded={() => {
             handleEnded();
-            savePosition();
           }}
           onPlay={onPlay}
           onPause={() => {
             onPause();
-            savePosition();
           }}
         />
 
@@ -219,14 +218,9 @@ export default function AudioPlayer({
 
           {/* Info + Controls + Caption */}
           <div className="flex-1 min-w-0">
-            <h3 className="font-serif text-lg font-semibold text-[var(--ink)] truncate mb-1">
+            <h3 className="font-serif text-lg font-semibold text-[var(--ink)] truncate mb-5">
               {lesson.name}
             </h3>
-            <p className="text-sm text-[var(--ink-muted)] mb-5">
-              {isLoaded
-                ? `${formatTime(currentTime)} / ${formatTime(duration)}`
-                : UI.player.loading}
-            </p>
 
             <div className="mb-5">
               <ProgressBar
@@ -347,7 +341,7 @@ export default function AudioPlayer({
           setPlayMode={setPlayMode}
           setIsRepeating={setIsRepeating}
           cycleSpeed={cycleSpeed}
-          onClose={() => setIsFullscreenTranscript(false)}
+          onClose={() => onFullscreenTranscriptChange(false)}
         />
       )}
 

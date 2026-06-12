@@ -9,8 +9,6 @@ import type { Cue, PlayMode } from "@/lib/types";
 import {
   DEFAULT_PLAYBACK_RATE,
   PLAYBACK_SPEEDS,
-  SAVE_POSITION_INTERVAL_MS,
-  makeStorageKey,
 } from "@/lib/constants";
 import { loadVtt } from "@/lib/desktop";
 import { parseVTT } from "@/lib/utils";
@@ -39,7 +37,6 @@ export function useAudioPlayer({
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const activeCueRef = useRef<number>(-1);
-  const lastSaveRef = useRef(0);
 
   // Refs for latest state access in event handlers
   const isRepeatingRef = useRef(isRepeating);
@@ -140,25 +137,10 @@ export function useAudioPlayer({
     });
   }, []);
 
-  const savePosition = useCallback(() => {
-    if (audioRef.current) {
-      localStorage.setItem(
-        makeStorageKey("pos", String(lessonId)),
-        String(audioRef.current.currentTime)
-      );
-    }
-  }, [lessonId]);
-
   const handleTimeUpdate = useCallback(() => {
     if (audioRef.current) {
       const t = audioRef.current.currentTime;
       setCurrentTime(t);
-      // Throttled save (every 3 seconds)
-      const now = Date.now();
-      if (now - lastSaveRef.current > SAVE_POSITION_INTERVAL_MS) {
-        lastSaveRef.current = now;
-        savePosition();
-      }
       // Sentence repeat
       if (
         isRepeatingRef.current &&
@@ -171,28 +153,18 @@ export function useAudioPlayer({
         }
       }
     }
-  }, [savePosition]);
+  }, []);
 
   const handleLoadedMetadata = useCallback(() => {
     if (audioRef.current) {
       setDuration(audioRef.current.duration);
       setIsLoaded(true);
       audioRef.current.playbackRate = playbackRate;
-      // Restore last position
-      try {
-        const saved = localStorage.getItem(makeStorageKey("pos", String(lessonId)));
-        if (saved) {
-          const pos = parseFloat(saved);
-          if (pos > 0 && pos < audioRef.current.duration) {
-            audioRef.current.currentTime = pos;
-            setCurrentTime(pos);
-          }
-        }
-      } catch {
-        // Ignore localStorage errors
-      }
+      // Always start from the beginning for a new lesson
+      audioRef.current.currentTime = 0;
+      setCurrentTime(0);
     }
-  }, [lessonId, playbackRate]);
+  }, [playbackRate]);
 
   const handleSeek = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const time = Number(e.target.value);
@@ -236,8 +208,7 @@ export function useAudioPlayer({
   const onPlay = useCallback(() => setIsPlaying(true), []);
   const onPause = useCallback(() => {
     setIsPlaying(false);
-    savePosition();
-  }, [savePosition]);
+  }, []);
 
   return {
     // Refs
@@ -266,6 +237,5 @@ export function useAudioPlayer({
     handleEnded,
     onPlay,
     onPause,
-    savePosition,
   };
 }
