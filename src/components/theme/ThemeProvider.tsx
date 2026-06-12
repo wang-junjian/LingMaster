@@ -7,6 +7,11 @@ import {
   useState,
   ReactNode,
 } from "react";
+import {
+  DEFAULT_THEME,
+  THEME_STORAGE_KEY,
+  VALID_THEMES,
+} from "@/lib/themes";
 import type { Theme } from "@/lib/types";
 
 interface ThemeContextValue {
@@ -16,20 +21,17 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-const STORAGE_KEY = "lingmaster_theme";
-const VALID_THEMES: Theme[] = ["warm", "midnight", "moss", "ocean"];
-
 function getInitialTheme(): Theme {
-  if (typeof window === "undefined") return "warm";
+  if (typeof window === "undefined") return DEFAULT_THEME;
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved && VALID_THEMES.includes(saved as Theme)) {
       return saved as Theme;
     }
   } catch {
     // Ignore localStorage errors
   }
-  return "warm";
+  return DEFAULT_THEME;
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -38,7 +40,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
     try {
-      localStorage.setItem(STORAGE_KEY, theme);
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Ignore localStorage errors
     }

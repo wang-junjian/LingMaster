@@ -1,3 +1,8 @@
+import {
+  DATA_JSON_PATH,
+  DESKTOP_AUDIO_BASE_URL,
+} from "@/lib/constants";
+import { getVttPath } from "@/lib/utils";
 import type { AppData } from "./types";
 
 let audioBaseUrl: string | null = null;
@@ -22,7 +27,7 @@ export async function initDesktopAudio(): Promise<void> {
   try {
     const { invoke } = await import("@tauri-apps/api/core");
     const port = await invoke<number>("get_audio_server_port");
-    audioBaseUrl = `http://127.0.0.1:${port}`;
+    audioBaseUrl = `${DESKTOP_AUDIO_BASE_URL}:${port}`;
   } catch (err) {
     console.error("Failed to initialize desktop audio:", err);
   }
@@ -34,7 +39,7 @@ export async function initDesktopAudio(): Promise<void> {
  * In web mode: fetches from /data.json via HTTP.
  */
 export async function loadDataJson(): Promise<AppData> {
-  const res = await fetch("/data.json");
+  const res = await fetch(DATA_JSON_PATH);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}: ${res.statusText}`);
   }
@@ -45,7 +50,7 @@ export async function loadDataJson(): Promise<AppData> {
  * Load VTT subtitle content for a given audio path.
  */
 export async function loadVtt(audioPath: string): Promise<string> {
-  const vttPath = audioPath.replace(/\.mp3$/i, ".vtt");
+  const vttPath = getVttPath(audioPath);
   const url = audioBaseUrl ? `${audioBaseUrl}${encodeURI(vttPath)}` : encodeURI(vttPath);
 
   try {

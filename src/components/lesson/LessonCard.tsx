@@ -1,5 +1,6 @@
 import React from "react";
 import type { Lesson } from "@/lib/types";
+import { UI } from "@/lib/uiStrings";
 
 interface LessonCardProps {
   lesson: Lesson;
@@ -31,7 +32,7 @@ export const LessonCard = React.memo(function LessonCard({
               : "bg-[var(--paper-deep)] text-[var(--ink-muted)] group-hover:bg-[var(--terracotta-pale)] group-hover:text-[var(--terracotta)]"
           }`}
         >
-          {active ? "▶" : index + 1}
+          {active ? UI.lesson.playIcon : index + 1}
         </div>
         <div className="min-w-0 flex-1">
           <p
@@ -49,7 +50,7 @@ export const LessonCard = React.memo(function LessonCard({
               : "bg-[var(--terracotta-pale)] text-[var(--terracotta)]"
           }`}
         >
-          {lesson.type === "word" ? "单词" : "课文"}
+          {lesson.type === "word" ? UI.lesson.wordBadge : UI.lesson.textBadge}
         </span>
       </div>
     </button>

@@ -1,6 +1,7 @@
 [package]
 name = "lingmaster"
 version = "0.1.0"
+# NOTE: Keep this in sync with APP_FULL_TITLE in src/lib/constants.ts
 description = "LingMaster — 浸入式英语学习"
 authors = ["Junjian Wang"]
 edition = "2021"

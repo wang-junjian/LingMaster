@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { APP_DESCRIPTION, APP_FULL_TITLE } from "@/lib/constants";
+import {
+  THEME_SCRIPT_THEME_LIST,
+  THEME_STORAGE_KEY,
+} from "@/lib/themes";
 
 export const metadata: Metadata = {
-  title: "LingMaster — 浸入式英语学习",
-  description: "以声音为媒介，重新发现英语之美",
+  title: APP_FULL_TITLE,
+  description: APP_DESCRIPTION,
 };
 
 const themeInitScript = `
   (function() {
     try {
-      const theme = localStorage.getItem('lingmaster_theme');
-      if (theme && ['warm', 'midnight', 'moss', 'ocean'].includes(theme)) {
+      const theme = localStorage.getItem('${THEME_STORAGE_KEY}');
+      if (theme && [${THEME_SCRIPT_THEME_LIST}].includes(theme)) {
         document.documentElement.setAttribute('data-theme', theme);
       }
     } catch (e) {}

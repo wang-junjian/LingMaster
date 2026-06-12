@@ -1,5 +1,7 @@
 import React from "react";
 import { formatTime } from "@/lib/utils";
+import { PROGRESS_FALLBACK_MAX } from "@/lib/constants";
+import { UI } from "@/lib/uiStrings";
 
 interface ProgressBarProps {
   currentTime: number;
@@ -21,14 +23,14 @@ export const ProgressBar = React.memo(function ProgressBar({
       <input
         type="range"
         min={0}
-        max={duration || 100}
+        max={duration || PROGRESS_FALLBACK_MAX}
         value={currentTime}
         onChange={onSeek}
         className="progress-track"
         disabled={!isLoaded}
-        aria-label="播放进度"
+        aria-label={UI.player.progressLabel}
         aria-valuemin={0}
-        aria-valuemax={duration || 100}
+        aria-valuemax={duration || PROGRESS_FALLBACK_MAX}
         aria-valuenow={currentTime}
         aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
       />

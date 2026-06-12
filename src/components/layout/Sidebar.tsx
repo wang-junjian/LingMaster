@@ -1,6 +1,7 @@
 import React from "react";
 import type { Book, Unit } from "@/lib/types";
-import { BOOK_COVER_CLASSES } from "@/lib/utils";
+import { BOOK_COVER_CLASSES } from "@/lib/constants";
+import { UI } from "@/lib/uiStrings";
 import { ChevronDownIcon } from "@/components/ui/Icon";
 
 interface SidebarProps {
@@ -30,7 +31,7 @@ export const Sidebar = React.memo(function Sidebar({
         <button
           onClick={onOpenBookSelector}
           className="w-full mb-4 card-paper rounded-xl px-4 py-3 flex items-center gap-3 text-left cursor-pointer hover:shadow-lg transition-all"
-          aria-label={`当前教材：${selectedBookName}，点击切换`}
+          aria-label={UI.sidebar.currentBookAria(selectedBookName)}
         >
           <div
             className={`w-10 h-10 rounded-lg flex items-center justify-center text-sm font-display font-bold text-white flex-shrink-0 ${
@@ -44,7 +45,7 @@ export const Sidebar = React.memo(function Sidebar({
             <p className="font-serif text-sm font-semibold text-[var(--ink)] truncate">
               {selectedBookName}
             </p>
-            <p className="text-xs text-[var(--ink-faint)]">点击切换教材</p>
+            <p className="text-xs text-[var(--ink-faint)]">{UI.sidebar.switchBook}</p>
           </div>
           <ChevronDownIcon
             className="w-4 h-4 text-[var(--ink-faint)] flex-shrink-0"
@@ -55,13 +56,13 @@ export const Sidebar = React.memo(function Sidebar({
         <div className="flex items-center gap-2 mb-4">
           <div className="w-1 h-4 bg-[var(--terracotta)] rounded-full" aria-hidden="true" />
           <h2 className="font-serif text-base font-semibold text-[var(--ink-muted)]">
-            单元列表
+            {UI.sidebar.unitList}
           </h2>
         </div>
 
         <nav
           className="space-y-1 max-h-[calc(100vh-320px)] overflow-y-auto p-2"
-          aria-label="单元导航"
+          aria-label={UI.sidebar.bookNav}
         >
           <ul className="space-y-1">
             {units.map((unit) => (
@@ -82,7 +83,7 @@ export const Sidebar = React.memo(function Sidebar({
           </ul>
           {units.filter((u) => !u.isVirtual).length === 0 && (
             <p className="text-[var(--ink-faint)] text-sm px-4 py-3">
-              该教材暂无单元数据
+              {UI.sidebar.noUnits}
             </p>
           )}
         </nav>

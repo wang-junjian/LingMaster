@@ -1,6 +1,8 @@
 import React, { useRef } from "react";
 import type { Cue } from "@/lib/types";
 import { formatTime } from "@/lib/utils";
+import { TRANSCRIPT_MAX_HEIGHT } from "@/lib/constants";
+import { UI } from "@/lib/uiStrings";
 import { useScrollToCue } from "@/hooks/useScrollToCue";
 
 interface TranscriptProps {
@@ -14,7 +16,7 @@ export const Transcript = React.memo(function Transcript({
   cues,
   currentCueIndex,
   onSeekToCue,
-  maxHeight = "240px",
+  maxHeight = TRANSCRIPT_MAX_HEIGHT,
 }: TranscriptProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -30,7 +32,7 @@ export const Transcript = React.memo(function Transcript({
     <div
       ref={containerRef}
       role="region"
-      aria-label="字幕列表"
+      aria-label={UI.player.transcriptRegion}
       className="mt-3 space-y-1 overflow-y-auto pr-2 animate-in fade-in slide-in-from-top-2 duration-200"
       style={{ maxHeight }}
     >
@@ -51,7 +53,7 @@ export const Transcript = React.memo(function Transcript({
               className={`text-[11px] font-medium tabular-nums mt-0.5 flex-shrink-0 cursor-pointer hover:underline ${
                 isActive ? "text-[var(--terracotta)]" : "text-[var(--ink-faint)]"
               }`}
-              aria-label={`跳转到 ${formatTime(cue.start)}`}
+              aria-label={UI.player.jumpTo(formatTime(cue.start))}
             >
               {formatTime(cue.start)}
             </button>

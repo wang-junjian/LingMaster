@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Book } from "@/lib/types";
-import { BOOK_COVER_CLASSES } from "@/lib/utils";
+import { BOOK_COVER_CLASSES } from "@/lib/constants";
+import { UI } from "@/lib/uiStrings";
 import { CloseIcon, CheckIcon } from "@/components/ui/Icon";
 
 interface BookSelectorProps {
@@ -38,7 +39,7 @@ export function BookSelector({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="选择教材"
+      aria-label={UI.bookSelector.title}
     >
       {/* Backdrop */}
       <div className="absolute inset-0 bg-[var(--ink)]/40 backdrop-blur-sm" />
@@ -55,13 +56,13 @@ export function BookSelector({
             id="book-selector-title"
             className="font-serif text-xl font-bold text-[var(--ink)]"
           >
-            选择教材
+            {UI.bookSelector.title}
           </h3>
           <button
             ref={closeButtonRef}
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--paper-deep)] transition-all cursor-pointer"
-            aria-label="关闭"
+            aria-label={UI.bookSelector.close}
           >
             <CloseIcon />
           </button>

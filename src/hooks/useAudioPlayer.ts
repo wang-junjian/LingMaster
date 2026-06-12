@@ -6,10 +6,16 @@ import {
   useMemo,
 } from "react";
 import type { Cue, PlayMode } from "@/lib/types";
+import {
+  DEFAULT_PLAYBACK_RATE,
+  PLAYBACK_SPEEDS,
+  SAVE_POSITION_INTERVAL_MS,
+  makeStorageKey,
+} from "@/lib/constants";
 import { loadVtt } from "@/lib/desktop";
 import { parseVTT } from "@/lib/utils";
 
-const SPEEDS = [0.8, 1.0, 1.2];
+const SPEEDS: number[] = [...PLAYBACK_SPEEDS];
 
 interface UseAudioPlayerOptions {
   lessonId: number;
@@ -29,7 +35,7 @@ export function useAudioPlayer({
   const [isLoaded, setIsLoaded] = useState(false);
   const [cues, setCues] = useState<Cue[]>([]);
   const [isRepeating, setIsRepeating] = useState(false);
-  const [playbackRate, setPlaybackRate] = useState(1.0);
+  const [playbackRate, setPlaybackRate] = useState(DEFAULT_PLAYBACK_RATE);
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const activeCueRef = useRef<number>(-1);
@@ -137,7 +143,7 @@ export function useAudioPlayer({
   const savePosition = useCallback(() => {
     if (audioRef.current) {
       localStorage.setItem(
-        `lingmaster_pos_${lessonId}`,
+        makeStorageKey("pos", String(lessonId)),
         String(audioRef.current.currentTime)
       );
     }
@@ -149,7 +155,7 @@ export function useAudioPlayer({
       setCurrentTime(t);
       // Throttled save (every 3 seconds)
       const now = Date.now();
-      if (now - lastSaveRef.current > 3000) {
+      if (now - lastSaveRef.current > SAVE_POSITION_INTERVAL_MS) {
         lastSaveRef.current = now;
         savePosition();
       }
@@ -174,7 +180,7 @@ export function useAudioPlayer({
       audioRef.current.playbackRate = playbackRate;
       // Restore last position
       try {
-        const saved = localStorage.getItem(`lingmaster_pos_${lessonId}`);
+        const saved = localStorage.getItem(makeStorageKey("pos", String(lessonId)));
         if (saved) {
           const pos = parseFloat(saved);
           if (pos > 0 && pos < audioRef.current.duration) {

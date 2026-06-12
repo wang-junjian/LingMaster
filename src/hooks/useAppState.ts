@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { makeStorageKey } from "@/lib/constants";
 import type { AppData, Lesson } from "@/lib/types";
 
-const STATE_KEY = "lingmaster_state";
+const STATE_KEY = makeStorageKey("state");
 
 export function useAppState(data: AppData | null) {
   const [selectedBook, setSelectedBook] = useState<number | null>(null);
@@ -92,7 +93,7 @@ export function useAppState(data: AppData | null) {
     if (!data || !selectedUnit || !selectedLesson) return;
     try {
       localStorage.setItem(
-        `lingmaster_unit_${selectedUnit}`,
+        makeStorageKey("unit", String(selectedUnit)),
         String(selectedLesson.id)
       );
     } catch {
@@ -139,7 +140,7 @@ export function useAppState(data: AppData | null) {
       // Try restore last lesson for this unit
       let targetLesson: Lesson | null = null;
       try {
-        const saved = localStorage.getItem(`lingmaster_unit_${unitId}`);
+        const saved = localStorage.getItem(makeStorageKey("unit", String(unitId)));
         if (saved) {
           const lessonId = parseInt(saved);
           targetLesson = unitLessons.find((l) => l.id === lessonId) ?? null;

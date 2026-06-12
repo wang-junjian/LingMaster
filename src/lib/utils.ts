@@ -1,3 +1,4 @@
+import { AUDIO_EXT, SUBTITLE_EXT } from "@/lib/constants";
 import type { Cue, Unit } from "./types";
 
 export function formatTime(seconds: number): string {
@@ -65,7 +66,7 @@ export function parseVTT(vttText: string): Cue[] {
 }
 
 export function getVttPath(audioPath: string): string {
-  return audioPath.replace(/\.mp3$/i, ".vtt");
+  return audioPath.replace(new RegExp(`\\${AUDIO_EXT}$`, "i"), SUBTITLE_EXT);
 }
 
 export function sortUnits(units: Unit[]): Unit[] {
@@ -85,12 +86,3 @@ export function computeUnitSortOrder(name: string): number {
   return num;
 }
 
-export const BOOK_COVER_CLASSES = [
-  "book-cover-1",
-  "book-cover-2",
-  "book-cover-3",
-  "book-cover-4",
-  "book-cover-5",
-  "book-cover-6",
-  "book-cover-7",
-];

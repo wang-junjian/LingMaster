@@ -6,6 +6,8 @@ import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useScrollToCue } from "@/hooks/useScrollToCue";
 import { formatTime } from "@/lib/utils";
 import { getAudioUrl, initDesktopAudio } from "@/lib/desktop";
+import { SCROLL_TO_CUE_DELAY_MS } from "@/lib/constants";
+import { UI } from "@/lib/uiStrings";
 import { Controls } from "@/components/player/Controls";
 import { ProgressBar } from "@/components/player/ProgressBar";
 import { Transcript } from "@/components/player/Transcript";
@@ -74,7 +76,7 @@ export default function AudioPlayer({
     containerRef: transcriptRef,
     currentCueIndex,
     enabled: showTranscript,
-    delay: 220,
+    delay: SCROLL_TO_CUE_DELAY_MS,
   });
 
   // Keyboard shortcuts
@@ -151,15 +153,15 @@ export default function AudioPlayer({
         ref={playerRef}
         tabIndex={-1}
         role="region"
-        aria-label="音频播放器"
+        aria-label={UI.player.region}
         className="card-paper rounded-2xl p-8 animate-in fade-in slide-in-from-bottom-4 duration-500 outline-none relative"
       >
         {/* Fullscreen button */}
         <button
           onClick={() => setIsFullscreenTranscript(true)}
           className="absolute top-4 right-4 w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer text-[var(--ink-faint)] hover:text-[var(--terracotta)] hover:bg-[var(--terracotta-pale)]"
-          title="全屏字幕 (F)"
-          aria-label="全屏字幕"
+          title={UI.player.fullscreenTitle}
+          aria-label={UI.player.fullscreen}
         >
           <FullscreenIcon />
         </button>
@@ -223,7 +225,7 @@ export default function AudioPlayer({
             <p className="text-sm text-[var(--ink-muted)] mb-5">
               {isLoaded
                 ? `${formatTime(currentTime)} / ${formatTime(duration)}`
-                : "加载中..."}
+                : UI.player.loading}
             </p>
 
             <div className="mb-5">
@@ -260,7 +262,7 @@ export default function AudioPlayer({
                     onClick={() => setShowTranscript((v) => !v)}
                     className="flex-1 text-left group cursor-pointer flex items-center gap-2"
                     aria-expanded={showTranscript}
-                    aria-label={showTranscript ? "收起字幕列表" : "展开字幕列表"}
+                    aria-label={showTranscript ? UI.player.toggleTranscriptCollapse : UI.player.toggleTranscriptExpand}
                   >
                     <ChevronRightIcon
                       className={`w-3.5 h-3.5 text-[var(--ink-faint)] flex-shrink-0 transition-transform duration-200 ${
@@ -284,7 +286,7 @@ export default function AudioPlayer({
                         </span>
                       ) : (
                         <span className="text-[var(--ink-faint)] italic">
-                          准备就绪...
+                          {UI.player.ready}
                         </span>
                       )}
                     </span>
@@ -298,8 +300,8 @@ export default function AudioPlayer({
                           ? "bg-[var(--terracotta)] text-white shadow-sm"
                           : "text-[var(--ink-faint)] hover:text-[var(--terracotta)] hover:bg-[var(--terracotta-pale)]"
                       }`}
-                      title={isRepeating ? "取消循环" : "循环播放该句"}
-                      aria-label={isRepeating ? "取消循环" : "循环播放该句"}
+                      title={isRepeating ? UI.player.repeatOff : UI.player.repeatOn}
+                      aria-label={isRepeating ? UI.player.repeatOff : UI.player.repeatOn}
                       aria-pressed={isRepeating}
                     >
                       <RepeatIcon />
@@ -352,7 +354,7 @@ export default function AudioPlayer({
       {cues.length === 0 && (
         <div className="card-paper rounded-2xl p-8 text-center">
           <p className="text-[var(--ink-faint)] font-serif text-sm">
-            字幕加载中...
+            {UI.player.subtitleLoading}
           </p>
         </div>
       )}

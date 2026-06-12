@@ -8,6 +8,7 @@ import { BookSelector } from "@/components/layout/BookSelector";
 import { LessonCard } from "@/components/lesson/LessonCard";
 import { useAppState } from "@/hooks/useAppState";
 import { loadDataJson, initDesktopAudio } from "@/lib/desktop";
+import { UI } from "@/lib/uiStrings";
 import type { AppData } from "@/lib/types";
 
 function SkeletonCard() {
@@ -51,7 +52,7 @@ export default function Home() {
       .then((json: AppData) => setData(json))
       .catch((err) => {
         console.error("Failed to load data:", err);
-        setError(err instanceof Error ? err.message : "加载失败");
+        setError(err instanceof Error ? err.message : UI.errors.loadFailed);
       });
   }, []);
 
@@ -82,7 +83,7 @@ export default function Home() {
         <div className="text-center max-w-md">
           <div className="text-4xl mb-4">⚠️</div>
           <h2 className="text-[var(--ink)] font-serif text-xl font-bold mb-2">
-            加载失败
+            {UI.errors.loadFailed}
           </h2>
           <p className="text-[var(--ink-muted)] font-serif text-sm mb-4">
             {error}
@@ -91,7 +92,7 @@ export default function Home() {
             onClick={() => window.location.reload()}
             className="px-4 py-2 rounded-lg bg-[var(--terracotta)] text-white text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
           >
-            重新加载
+            {UI.errors.reload}
           </button>
         </div>
       </main>
@@ -152,10 +153,10 @@ export default function Home() {
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-[var(--ink)]">
-                  {selectedUnitName || "课程"}
+                  {selectedUnitName || UI.lesson.course}
                 </h2>
                 <p className="text-sm text-[var(--ink-faint)] mt-1">
-                  {lessons.length} 个音频课程
+                  {UI.lesson.courseCount(lessons.length)}
                 </p>
               </div>
             </div>
@@ -188,7 +189,7 @@ export default function Home() {
               {lessons.length === 0 && (
                 <div className="md:col-span-2 card-paper rounded-2xl p-12 text-center">
                   <p className="text-[var(--ink-faint)] font-serif text-lg">
-                    请选择一个单元以查看课程
+                    {UI.lesson.selectUnitPrompt}
                   </p>
                 </div>
               )}

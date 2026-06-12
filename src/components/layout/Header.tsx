@@ -1,15 +1,12 @@
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { THEME_META } from "@/lib/themes";
+import { UI } from "@/lib/uiStrings";
 import type { Theme } from "@/lib/types";
 
 export function Header() {
   const { theme, setTheme } = useTheme();
 
-  const themes: { id: Theme; label: string; color: string }[] = [
-    { id: "warm", label: "暖纸", color: "#f7f3ed" },
-    { id: "midnight", label: "深夜", color: "#141820" },
-    { id: "moss", label: "苔藓", color: "#f0f2ed" },
-    { id: "ocean", label: "雾蓝", color: "#eef1f4" },
-  ];
+  const themes: { id: Theme; label: string; color: string }[] = THEME_META;
 
   return (
     <header className="pt-10 pb-6 px-8 max-w-7xl mx-auto">
@@ -19,7 +16,7 @@ export function Header() {
             LingMaster
           </h1>
           <p className="font-serif text-[var(--ink-muted)] mt-3 text-lg tracking-wide">
-            以声音为媒介，重新发现英语之美
+            {UI.app.description}
           </p>
         </div>
         <div className="hidden md:flex items-end pb-1">

@@ -1,5 +1,6 @@
 import React from "react";
 import type { PlayMode } from "@/lib/types";
+import { UI } from "@/lib/uiStrings";
 import {
   PlayIcon,
   PauseIcon,
@@ -70,7 +71,7 @@ export const Controls = React.memo(function Controls({
         onClick={togglePlay}
         disabled={!isLoaded}
         className={`${s.play} ${baseBtn} bg-[var(--terracotta)] text-white shadow-md hover:shadow-lg`}
-        aria-label={isPlaying ? "暂停" : "播放"}
+        aria-label={isPlaying ? UI.player.pause : UI.player.play}
       >
         {isPlaying ? (
           <PauseIcon className={s.playIcon} />
@@ -84,8 +85,8 @@ export const Controls = React.memo(function Controls({
           onClick={onPrev}
           disabled={!isLoaded}
           className={`${s.nav} ${baseBtn} bg-[var(--terracotta)] text-white`}
-          title="上一首"
-          aria-label="上一首"
+          title={UI.player.prev}
+          aria-label={UI.player.prev}
         >
           <PrevIcon className={s.icon} />
         </button>
@@ -97,8 +98,8 @@ export const Controls = React.memo(function Controls({
               ? "bg-[var(--terracotta)] text-white"
               : "bg-[var(--paper-deep)] text-[var(--ink-muted)] hover:bg-[var(--terracotta)] hover:text-white"
           }`}
-          title={playMode === "loop" ? "单曲循环" : "顺序播放"}
-          aria-label={playMode === "loop" ? "单曲循环" : "顺序播放"}
+          title={playMode === "loop" ? UI.player.loopOn : UI.player.loopOff}
+          aria-label={playMode === "loop" ? UI.player.loopOn : UI.player.loopOff}
           aria-pressed={playMode === "loop"}
         >
           <LoopIcon className={s.icon} />
@@ -108,8 +109,8 @@ export const Controls = React.memo(function Controls({
           onClick={onNext}
           disabled={!isLoaded}
           className={`${s.nav} ${baseBtn} bg-[var(--terracotta)] text-white`}
-          title="下一首"
-          aria-label="下一首"
+          title={UI.player.next}
+          aria-label={UI.player.next}
         >
           <NextIcon className={s.icon} />
         </button>
@@ -117,8 +118,8 @@ export const Controls = React.memo(function Controls({
         <button
           onClick={cycleSpeed}
           className={`${s.nav} ${baseBtn} bg-[var(--paper-deep)] text-[var(--ink-muted)] hover:bg-[var(--terracotta)] hover:text-white`}
-          title="切换速度 (S)"
-          aria-label={`当前速度 ${playbackRate.toFixed(1)}x，点击切换`}
+          title={UI.player.speedTitle}
+          aria-label={UI.player.speedLabel(playbackRate)}
         >
           <span className={`${s.speed} font-bold tabular-nums`}>
             {playbackRate.toFixed(1)}x
@@ -133,8 +134,8 @@ export const Controls = React.memo(function Controls({
                 ? "bg-[var(--terracotta)] text-white"
                 : "bg-[var(--paper-deep)] text-[var(--ink-muted)] hover:bg-[var(--terracotta)] hover:text-white"
             }`}
-            title={isRepeating ? "取消循环" : "循环该句"}
-            aria-label={isRepeating ? "取消循环" : "循环该句"}
+            title={isRepeating ? UI.player.repeatOff : UI.player.repeatOnShort}
+            aria-label={isRepeating ? UI.player.repeatOff : UI.player.repeatOnShort}
             aria-pressed={isRepeating}
           >
             <RepeatIcon className="w-3 h-3" />

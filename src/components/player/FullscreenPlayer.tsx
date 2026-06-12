@@ -1,6 +1,7 @@
 import React, { useRef, useEffect, useState } from "react";
 import type { Cue, PlayMode } from "@/lib/types";
 import { formatTime } from "@/lib/utils";
+import { UI } from "@/lib/uiStrings";
 import { useScrollToCue } from "@/hooks/useScrollToCue";
 import { Controls } from "./Controls";
 import { ProgressBar } from "./ProgressBar";
@@ -79,7 +80,7 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
       style={{ background: "var(--paper)" }}
       role="dialog"
       aria-modal="true"
-      aria-label="全屏字幕"
+      aria-label={UI.player.fullscreen}
     >
       {/* Top bar */}
       <div className="flex items-center justify-between px-6 py-3 flex-shrink-0 gap-4">
@@ -111,8 +112,8 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
           <button
             onClick={onClose}
             className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--paper-deep)] transition-all cursor-pointer ml-1"
-            title="关闭 (F)"
-            aria-label="关闭全屏字幕"
+            title={UI.player.closeFullscreenTitle}
+            aria-label={UI.player.closeFullscreen}
           >
             <SmallCloseIcon />
           </button>
@@ -143,7 +144,7 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
               </span>
             </>
           ) : (
-            <span className="text-[var(--ink-faint)] italic">准备就绪...</span>
+            <span className="text-[var(--ink-faint)] italic">{UI.player.ready}</span>
           )}
         </p>
       </div>
@@ -153,8 +154,8 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
         <button
           onClick={() => setShowList((v) => !v)}
           className="w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-faint)] hover:text-[var(--terracotta)] hover:bg-[var(--paper-deep)] transition-all cursor-pointer"
-          title={showList ? "收起列表" : "展开列表"}
-          aria-label={showList ? "收起字幕列表" : "展开字幕列表"}
+          title={showList ? UI.player.toggleListCollapse : UI.player.toggleListExpand}
+          aria-label={showList ? UI.player.toggleTranscriptCollapse : UI.player.toggleTranscriptExpand}
           aria-expanded={showList}
         >
           <ChevronDownIcon
@@ -168,7 +169,7 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
         <div
           ref={listRef}
           role="region"
-          aria-label="字幕列表"
+          aria-label={UI.player.transcriptRegion}
           className="flex-shrink-0 max-h-[35vh] overflow-y-auto px-6 pb-4 border-t border-[var(--ink-faint)]/10 pt-3 animate-in fade-in slide-in-from-bottom-2 duration-200"
         >
           <div className="max-w-4xl mx-auto space-y-1">
@@ -189,7 +190,7 @@ export const FullscreenPlayer = React.memo(function FullscreenPlayer({
                     className={`text-xs font-medium tabular-nums mt-0.5 flex-shrink-0 cursor-pointer hover:underline ${
                       isActive ? "text-[var(--terracotta)]" : "text-[var(--ink-faint)]"
                     }`}
-                    aria-label={`跳转到 ${formatTime(cue.start)}`}
+                    aria-label={UI.player.jumpTo(formatTime(cue.start))}
                   >
                     {formatTime(cue.start)}
                   </button>

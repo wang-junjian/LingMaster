@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "dist/**",
     "next-env.d.ts",
+    // Rust build artifacts
+    "src-tauri/target/**",
   ]),
   {
     files: ["src/hooks/useAudioPlayer.ts", "src/hooks/useAppState.ts"],
